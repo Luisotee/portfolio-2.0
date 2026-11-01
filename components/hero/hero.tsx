@@ -21,16 +21,23 @@ const outlineCta =
 /**
  * Who, what and proof in the first screen. Mobile stacks text, proof, CTAs, graph; from xl the
  * graph sits beside the text and CTAs, with the proof row spanning both underneath.
+ *
+ * From xl the hero fills the viewport below the 73px header, up to 75rem, so on tall screens the
+ * content centers and the marquee sits at the bottom edge. Shorter screens scroll as usual.
  */
 export function Hero() {
   return (
-    <section id="top" aria-labelledby="hero-title" className="relative overflow-hidden pt-8 md:pt-16">
+    <section
+      id="top"
+      aria-labelledby="hero-title"
+      className="relative flex flex-col overflow-hidden pt-8 md:pt-16 xl:min-h-[min(calc(100svh-73px),75rem)]"
+    >
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 bg-grid mask-radial-[80%_70%] mask-radial-from-30% mask-radial-to-75% mask-radial-at-[60%_30%]"
       />
 
-      <Container className="relative grid gap-y-8 xl:grid-cols-[minmax(0,1fr)_28rem] xl:gap-x-16">
+      <Container className="relative grid gap-y-8 xl:my-auto xl:grid-cols-[minmax(0,1fr)_28rem] xl:gap-x-16">
         <div className="flex min-w-0 flex-col gap-6 xl:col-start-1 xl:row-start-1">
           <div className="flex flex-col gap-2 font-mono text-sm text-soft motion-safe:animate-rise">
             <p className="inline-flex items-center gap-3">
