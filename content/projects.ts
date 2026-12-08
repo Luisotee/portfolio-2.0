@@ -76,6 +76,38 @@ export const projects: Project[] = [
   },
   {
     priority: 1,
+    title: "agent-mesh",
+    client: "Open source",
+    year: "2026",
+    role: "Sole author",
+    tags: ["AI", "Tools", "Open source"],
+    problem:
+      "A change that spans repos means explaining it again in each one, or letting one AI agent edit code whose rules it never loaded. And several agents across repos and machines need someone to plan, review, pay for and watch them.",
+    built: [
+      "A Go daemon and CLI (98,000+ lines, 1,600+ test functions) where a lead agent hands each repo's part of a change to an agent working inside that repo, on its own git worktree: plan, approval, then build, checks and PR.",
+      "Cross-vendor PR review across Claude Code, Antigravity (Gemini) and OpenCode: one reviewer per PR, a relay of three model families for risky ones, and a security review path.",
+      "Quota- and cost-aware routing: each task's tier picks the CLI, model and effort, agents move to the next model at a usage limit, and token cost is tracked per agent.",
+      "An Electron and React desktop app and a Kotlin Android app on one protobuf / Connect API with the daemon, to watch and steer agents across paired machines.",
+    ],
+    stack: ["Go", "protobuf", "Connect", "TypeScript", "React", "Electron", "Kotlin", "Claude Code", "Antigravity", "OpenCode", "git worktrees"],
+    metric: {
+      value: "600+ PRs",
+      label: "merged from its agents' branches across 10 repos",
+      source: { from: "GitHub", asOf: "2026-12-08" },
+    },
+    figureSources: {
+      "98000": { from: "Repository", asOf: "2026-12-08" },
+      "1600": { from: "Repository", asOf: "2026-12-08" },
+      "390": { from: "GitHub", asOf: "2026-12-08" },
+    },
+    impact: [
+      "Largely builds itself: 390+ of those PRs are in agent-mesh's own repo",
+      "Used day to day across my repos, this portfolio included",
+    ],
+    link: { href: "https://github.com/Luisotee/agent-mesh", label: "Luisotee/agent-mesh" },
+  },
+  {
+    priority: 1,
     title: "TourLore",
     client: "My product, pre-launch",
     year: "2026",
@@ -93,29 +125,6 @@ export const projects: Project[] = [
     metric: { value: "30 languages", label: "on the landing site and waitlist, ahead of launch" },
     impact: ["Tour quality gated by LLM-as-judge evals before changes ship", "One Zod contract shared by the app and the API"],
     link: { href: "https://tourlore.co", label: "tourlore.co" },
-  },
-  {
-    priority: 1,
-    title: "agent-mesh",
-    client: "Open source",
-    year: "2026",
-    role: "Author",
-    tags: ["AI", "Tools", "Open source"],
-    problem:
-      "When a change spans repos, you either restart in each repo and explain everything again, or let one AI agent edit a repo whose rules, hooks and conventions it never loaded.",
-    built: [
-      "A Python CLI where a lead agent hands each repo's part of a change to a Claude Code or Antigravity agent working inside that repo, in its own git worktree, with that repo's rules loaded.",
-      "Plan, review, execute: tasks are sized, strong models plan, the lead reviews each plan before any edit, and the same conversation executes on a cheaper model, switching models when a quota runs out.",
-      "Every PR gets cross-agent reviews from Claude Code, Gemini (Antigravity) and GitHub Copilot, and every agent runs in a terminal pane you can watch and type into.",
-    ],
-    stack: ["Python", "Shell", "Claude Code", "Antigravity", "GitHub Copilot", "git worktrees", "herdr"],
-    metric: {
-      value: "85+ PRs",
-      label: "merged from mesh workers across 9 repos",
-      source: { from: "GitHub", asOf: "2026-10-27" },
-    },
-    impact: ["Expensive models plan, cheap models type", "Used day to day across my repos, this portfolio included"],
-    link: { href: "https://github.com/Luisotee/agent-mesh", label: "Luisotee/agent-mesh" },
   },
   {
     priority: 2,

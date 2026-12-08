@@ -34,7 +34,8 @@ export const githubStats: Stat[] = [
 /** Pinned-repository language split, in pinned repo counts. */
 export const pinnedLanguages: { lang: Language; count: number }[] = [
   { lang: "TypeScript", count: 3 },
-  { lang: "Python", count: 3 },
+  { lang: "Python", count: 2 },
+  { lang: "Go", count: 1 },
 ]
 
 export const pinnedRepos: Repo[] = [
@@ -57,8 +58,8 @@ export const pinnedRepos: Repo[] = [
   {
     name: "Luisotee/agent-mesh",
     href: "https://github.com/Luisotee/agent-mesh",
-    desc: "Claude Code and Antigravity agents planning and executing across repos: expensive models plan, cheap models type.",
-    lang: "Python",
+    desc: "Run, watch and steer coding agents across repos and machines, from the desktop, your phone or the CLI.",
+    lang: "Go",
   },
   {
     name: "Luisotee/ai-boilerplate",

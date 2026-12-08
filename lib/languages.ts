@@ -5,4 +5,5 @@ export const languageColor: Record<Language, string> = {
   TypeScript: "bg-lang-typescript",
   Python: "bg-lang-python",
   JavaScript: "bg-lang-javascript",
+  Go: "bg-lang-go",
 }

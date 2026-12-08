@@ -62,6 +62,7 @@
   --color-lang-typescript: #3178c6;
   --color-lang-python: #3572a5;
   --color-lang-javascript: #f1e05a;
+  --color-lang-go: #00add8;
 
   /* Display type: the only sizes outside Tailwind's scale */
   --text-hero: clamp(4.75rem, 14.5vw, 10.5rem);
