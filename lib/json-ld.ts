@@ -1,5 +1,6 @@
-import type { Graph, Person, ProfilePage, Thing, WebSite } from "schema-dts"
+import type { Graph, Person, ProfilePage, Thing, WebPage, WebSite } from "schema-dts"
 
+import { privacy } from "@/content/privacy"
 import { seo, site, socials } from "@/content/site"
 
 // Stable node ids, so pages reference the Person and WebSite instead of repeating them.
@@ -59,6 +60,20 @@ export function profilePageNode() {
     isPartOf: { "@id": websiteId },
     mainEntity: { "@id": personId },
   } satisfies ProfilePage
+}
+
+export function privacyPageNode() {
+  const url = `${site.url}${privacy.path}`
+  return {
+    "@type": "WebPage",
+    "@id": url,
+    url,
+    name: privacy.title,
+    description: privacy.description,
+    inLanguage: "en",
+    dateModified: privacy.effective,
+    isPartOf: { "@id": websiteId },
+  } satisfies WebPage
 }
 
 /** One graph per page: the site-wide Person and WebSite, then the page's own nodes. */

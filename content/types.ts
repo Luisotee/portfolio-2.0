@@ -113,3 +113,17 @@ export type SpokenLanguage = {
   name: string
   level: string
 }
+
+export type PrivacyPolicy = {
+  path: string
+  title: string
+  description: string
+  /** The day the policy took effect, YYYY-MM-DD. Update it whenever the wording changes. */
+  effective: `${number}-${number}-${number}`
+  intro: string
+  sections: {
+    title: string
+    paragraphs: string[]
+    link?: Link
+  }[]
+}

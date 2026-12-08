@@ -145,6 +145,8 @@ export const labels = {
   openMenu: "Open menu",
   menu: "Menu",
   contact: "Contact",
+  privacy: "Privacy",
+  effective: "Effective",
   languages: "Languages",
   languageList: (languages: SpokenLanguage[]) =>
     languages.map((l) => `${l.name} (${l.level})`).join(" · "),
