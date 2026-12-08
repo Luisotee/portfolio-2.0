@@ -37,6 +37,7 @@ Vercel deploys `main` automatically. The canonical domain is `www.luisotee.com`;
 - `experience.ts` holds roles, `visibleRoles` and education.
 - `stack.ts` holds the stack groups, the marquee band words and the hero ticker.
 - `github.ts` holds stats, pinned languages and repos.
+- `privacy.ts` holds the `/privacy` policy. Change its `effective` date with the wording.
 - `site.ts` holds identity, hero, nav, section headings, socials and `labels`. `labels` is the interface copy such as "Problem" or "Copy email".
 
 Adding an entry should never require touching a component. Keep it that way, and put new copy in `content/` rather than in JSX.

@@ -7,7 +7,7 @@ export const privacy: PrivacyPolicy = {
   description: "How Luis Otavio's personal tools that use Google sign-in handle Google account data.",
   effective: "2026-12-08",
   intro:
-    "This policy covers my personal tools that use Google sign-in: Hermes Gmail, a personal assistant, and an rclone client for Google Drive. It does not cover analytics on this website.",
+    "This policy covers my personal tools that use Google sign-in: Hermes Gmail (a personal assistant) and an rclone client for Google Drive. It does not cover analytics on this website.",
   sections: [
     {
       title: "Who uses them",
