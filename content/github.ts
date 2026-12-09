@@ -58,7 +58,7 @@ export const pinnedRepos: Repo[] = [
   {
     name: "Luisotee/agent-mesh",
     href: "https://github.com/Luisotee/agent-mesh",
-    desc: "Run, watch and steer coding agents across repos and machines, from the desktop, your phone or the CLI.",
+    desc: "Self-hosted control plane for AI coding agents: plans, cross-vendor reviews and quota-aware routing across repos and machines.",
     lang: "Go",
   },
   {
