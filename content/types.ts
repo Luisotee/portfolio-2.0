@@ -5,7 +5,7 @@ export type Link = {
 
 /** Where a figure that isn't on the résumé comes from. Data only: nothing renders it. */
 export type StatSource = {
-  from: "FleetView" | "GitHub" | "Repository"
+  from: "FleetView" | "GitHub"
   /** The day the figure was read, YYYY-MM-DD. */
   asOf: `${number}-${number}-${number}`
 }

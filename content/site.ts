@@ -30,7 +30,7 @@ export const site = {
  */
 export const resume = {
   path: "/resume",
-  driveUrl: "https://drive.google.com/file/d/1qLX_rTdpwaI694l22se_8XcVDqUSwhqR/view",
+  driveUrl: "https://drive.google.com/file/d/1R4Tk9eBK8dUH-Q48YtPgJLPymRXUyJUM/view",
 }
 
 /** Link previews and structured data. */
