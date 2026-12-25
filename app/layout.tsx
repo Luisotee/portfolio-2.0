@@ -1,24 +1,16 @@
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import type { Metadata, Viewport } from "next"
-import { Bricolage_Grotesque, Geist, Geist_Mono } from "next/font/google"
+import { Schibsted_Grotesk } from "next/font/google"
 
-import { Container } from "@/components/container"
 import { MotionProvider } from "@/components/motion/motion-provider"
-import { TooltipProvider } from "@/components/ui/tooltip"
 import { labels, site } from "@/content/site"
 import { openGraph } from "@/lib/metadata"
 import { cn } from "@/lib/utils"
 
 import "./globals.css"
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] })
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] })
-const bricolage = Bricolage_Grotesque({
-  variable: "--font-bricolage",
-  subsets: ["latin"],
-  axes: ["opsz"],
-})
+const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -32,28 +24,23 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // Mirrors --background in :root of app/globals.css.
-  themeColor: "#0b0c0e",
+  themeColor: "#32104a",
   colorScheme: "dark",
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="en"
-      className={cn("dark antialiased", geistSans.variable, geistMono.variable, bricolage.variable)}
-    >
-      <body className="min-h-svh overflow-x-clip">
-        {/* Fixed Container so the focused link lines up with the page gutter, below the header. */}
-        <Container className="pointer-events-none fixed inset-x-0 top-21 z-100">
-          <a
-            href="#main"
-            className="pointer-events-auto sr-only items-center rounded-full bg-primary font-mono text-sm text-primary-foreground focus:not-sr-only focus:inline-flex focus:h-11 focus:px-5"
-          >
-            {labels.skipToContent}
-          </a>
-        </Container>
+    <html lang="en" className={cn("dark antialiased", schibsted.variable)}>
+      <body className="min-h-svh">
+        <a
+          href="#main"
+          className="sr-only z-100 rounded-lg bg-primary font-bold text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:px-5 focus:py-3"
+        >
+          {labels.skipToContent}
+        </a>
         <MotionProvider>
-          <TooltipProvider>{children}</TooltipProvider>
+          {/* Here and not in the pages: cacheComponents keeps visited pages in the DOM, and an id must be unique. */}
+          <main id="main">{children}</main>
         </MotionProvider>
         <Analytics />
         <SpeedInsights />
