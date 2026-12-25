@@ -4,10 +4,9 @@ import { useFrame } from "@react-three/fiber"
 import { useMemo, useRef } from "react"
 import * as THREE from "three"
 
-import { planWalk, stops } from "@/lib/walk"
+import { stops } from "@/lib/walk"
 
-import { Many, Part, Person, type Item, type Vec } from "./kit"
-import { useWorld } from "./store"
+import { Many, Part, Person, type Item } from "./kit"
 
 const shop: Item[] = [
   { at: [0, 0, 0], size: [15, 0.3, 8.4], color: "#56dfc4" },
@@ -27,10 +26,9 @@ const shop: Item[] = [
 const agentColors = ["#b79cff", "#ff8fb8", "#8fd0ff"]
 type Pack = { x: number; bug: boolean; back: boolean; wait: number }
 
-/** agent-mesh: agents build, a reviewer from another company checks. Without the review, bugs ship. */
+/** agent-mesh: agents build, a reviewer from another company checks. */
 export function Workshop() {
   const agents = useRef<(THREE.Group | null)[]>([])
-  const reviewer = useRef<THREE.Group>(null)
   const lamp = useRef<THREE.MeshStandardMaterial>(null)
   const boxes = useRef<(THREE.Mesh | null)[]>([])
   const packs = useRef<Pack[]>([0, 1, 2, 3, 4].map((i) => ({ x: -6.4 + i * 2.5, bug: i % 3 === 1, back: false, wait: 0 })))
@@ -40,16 +38,14 @@ export function Workshop() {
   useFrame(({ clock }, delta) => {
     const dt = Math.min(delta, 0.05)
     const t = clock.elapsedTime
-    const { review, caught, escaped, set } = useWorld.getState()
     agents.current.forEach((a, i) => a && (a.position.y = 0.3 + Math.abs(Math.sin(t * 5 + i * 2)) * 0.12))
-    let light = review ? "#56dfc4" : "#7d8a86"
+    let light = "#56dfc4"
     packs.current.forEach((p, i) => {
       if (p.wait > 0) p.wait -= dt
       else p.x += (p.back ? -2.6 : 1.15) * dt
-      if (review && p.bug && !p.back && p.x > 3.2 && p.x < 3.6) {
+      if (p.bug && !p.back && p.x > 3.2 && p.x < 3.6) {
         p.back = true
         p.wait = 0.7
-        set({ caught: caught + 1 })
       }
       // Back at the bench it gets fixed, and goes round again.
       if (p.back && p.x < -1.8) {
@@ -58,11 +54,10 @@ export function Workshop() {
         p.wait = 0.8
       }
       if (p.x > 6.3) {
-        if (p.bug) set({ escaped: escaped + 1 })
         p.x = -6.6
         p.bug = made.current++ % 3 === 1
       }
-      if (review && p.bug && Math.abs(p.x - 3.4) < 0.9) light = "#ff4d3d"
+      if (p.bug && Math.abs(p.x - 3.4) < 0.9) light = "#ff4d3d"
       const m = boxes.current[i]
       if (!m) return
       m.position.set(p.x, 0.7 + (p.back ? 0.7 : 0), p.back ? 0.9 : 1.5)
@@ -72,7 +67,6 @@ export function Workshop() {
       lamp.current.color.set(light)
       lamp.current.emissive.set(light)
     }
-    if (reviewer.current) reviewer.current.visible = review
   })
   return (
     <>
@@ -85,7 +79,7 @@ export function Workshop() {
           <Part at={[0.13, 1, 0.22]} size={[0.1, 0.12, 0.06]} color="#ffffff" glow={1} />
         </group>
       ))}
-      <group ref={reviewer} position={[3.4, 0.3, -0.4]}>
+      <group position={[3.4, 0.3, -0.4]}>
         <Part size={[0.8, 1, 0.6]} color="#ffd23f" />
         <Part at={[0, 1.06, 0]} size={[0.62, 0.5, 0.5]} color="#1c1540" />
         <Part at={[0, 1.2, 0.24]} size={[0.4, 0.14, 0.06]} color="#ffffff" glow={1} />
@@ -131,18 +125,16 @@ const roofs: Item[] = [
 ]
 const spires: Item[] = [{ at: [-6.2, 6.2, -4], size: [1.1, 1.1, 1.1], color: roof }]
 
-/** TourLore: the walk fits the hours the visitor says they have, and a walker takes it. */
+/** TourLore: the walk it planned in Seville, and someone taking it. */
 export function OldTown() {
-  const hours = useWorld((s) => s.hours)
   const walker = useRef<THREE.Group>(null)
-  const plan = useMemo(() => planWalk(hours), [hours])
   const { curve, dots } = useMemo(() => {
-    const pts = [[7, 1.6], ...plan.stops.flatMap((s) => s.path)].map(([x, z]) => new THREE.Vector3(x, 0.3, z))
+    const pts = [[7, 1.6], ...stops.flatMap((s) => s.path)].map(([x, z]) => new THREE.Vector3(x, 0.3, z))
     const curve = new THREE.CatmullRomCurve3(pts, false, "catmullrom", 0.1)
     const n = Math.round(curve.getLength() * 2.2)
     const dots = curve.getSpacedPoints(n).map((p): Item => ({ at: [p.x, 0.16, p.z], size: [0.2, 0.06, 0.2], color: "#1c1540" }))
     return { curve, dots }
-  }, [plan])
+  }, [])
   useFrame(({ clock }) => {
     const length = curve.getLength()
     const u = Math.min(1, ((clock.elapsedTime * 1.5) % (length + 3)) / length)
@@ -154,19 +146,16 @@ export function OldTown() {
       <Many items={town} />
       <Many shape="gable" items={roofs} />
       <Many shape="cone" items={spires} />
-      <Many key={hours} shape="tube" items={dots} />
+      <Many shape="tube" items={dots} />
       <group ref={walker} scale={1.5}>
         <Person color="#ff3d6e" />
       </group>
-      {stops.map((s) => {
-        const on = plan.stops.includes(s)
-        return (
-          <group key={s.name} position={s.pin as unknown as Vec} scale={on ? 1 : 0.45}>
-            <Part shape="cone" at={[0, 0.7, 0]} size={[0.5, 0.9, 0.5]} rotation={[Math.PI, 0, 0]} color={on ? "#ff3d6e" : "#ffffff"} />
-            <Part shape="ball" at={[0, 0.45, 0]} size={[0.8, 0.8, 0.8]} color={on ? "#ff3d6e" : "#ffffff"} glow={on ? 0.25 : 0} />
-          </group>
-        )
-      })}
+      {stops.map((s) => (
+        <group key={s.name} position={s.pin}>
+          <Part shape="cone" at={[0, 0.7, 0]} size={[0.5, 0.9, 0.5]} rotation={[Math.PI, 0, 0]} color="#ff3d6e" />
+          <Part shape="ball" at={[0, 0.45, 0]} size={[0.8, 0.8, 0.8]} color="#ff3d6e" glow={0.25} />
+        </group>
+      ))}
     </>
   )
 }

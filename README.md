@@ -15,7 +15,7 @@ All copy lives in typed files in `content/`. Components only render it.
 
 - `content/works.ts`: every piece of work. An entry gets a page at `/work/<slug>`, a row in the list and a link preview. Its place in the 3D world is in `components/world/`.
 - `content/demos.ts`: the steps, captions and timing of each demo. The drawings are in `components/demos/`.
-- `content/site.ts`: name, intro, contact links, the wording of the controls and interface labels.
+- `content/site.ts`: name, intro, contact links, the wording around the apps and interface labels.
 
 ## Theme
 

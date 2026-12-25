@@ -5,7 +5,7 @@ import { Canvas, useFrame, useThree } from "@react-three/fiber"
 import { useEffect, useMemo, useRef, useState } from "react"
 import * as THREE from "three"
 
-import { Land } from "./land"
+import { Land, type Season } from "./land"
 import { places } from "./map"
 import { Factory, Forest, Lecture, Mast, Office, Villages } from "./places-company"
 import { OldTown, OpenShelf, Workshop } from "./places-own"
@@ -139,7 +139,7 @@ function Lights({ sky, shadows }: { sky: Sky; shadows: boolean }) {
   )
 }
 
-export default function World({ current, still, sky, find, onPick, onReady }: { current?: string; still: boolean; sky: Sky; find: (slug: string) => HTMLElement | null; onPick: (slug: string) => void; onReady: () => void }) {
+export default function World({ current, still, sky, season, find, onPick, onReady }: { current?: string; still: boolean; sky: Sky; season: Season; find: (slug: string) => HTMLElement | null; onPick: (slug: string) => void; onReady: () => void }) {
   // Computers without a graphics chip get fewer pixels and no shadows.
   const [slow, setSlow] = useState(false)
   return (
@@ -148,7 +148,7 @@ export default function World({ current, still, sky, find, onPick, onReady }: { 
       <Eye current={current} still={still} />
       {!still && !slow && <PerformanceMonitor bounds={() => [30, 60]} onDecline={() => setSlow(true)} />}
       <Lights sky={sky} shadows={!slow} />
-      <Land night={sky === "night"} />
+      <Land night={sky === "night"} season={season} still={still} />
       {Object.entries(scenes).map(([slug, Place]) => (
         <Spot key={slug} slug={slug} still={still} onPick={onPick}>
           <Place />

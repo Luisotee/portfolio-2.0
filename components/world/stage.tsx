@@ -38,6 +38,10 @@ const tick = (f: () => void) => {
 }
 const useClock = () => useSyncExternalStore(tick, () => essen.format(Date.now()), () => null)
 
+const month = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Berlin", month: "numeric" })
+const seasonNow = () => (["winter", "spring", "summer", "autumn"] as const)[Math.floor((Number(month.format(Date.now())) % 12) / 3)]
+const useSeason = () => useSyncExternalStore(tick, seasonNow, () => "summer" as const)
+
 /** The world behind every page. It sits in the shared layout, so it stays while the pages change. */
 export function Stage() {
   const path = usePathname()
@@ -45,6 +49,7 @@ export function Stage() {
   const current = orderedWorks.find((w) => path === workPath(w.slug))?.slug
   const still = useStill()
   const clock = useClock()
+  const season = useSeason()
   const hour = useWorld((s) => s.hour)
   const set = useWorld((s) => s.set)
   const over = useWorld((s) => s.over)
@@ -61,7 +66,7 @@ export function Stage() {
   return (
     <div className="fixed inset-0 z-0 h-lvh overflow-clip bg-background">
       <div aria-hidden className={cn("size-full transition-opacity duration-500 [&_*]:touch-pan-y!", over && over !== current ? "cursor-pointer" : "lg:cursor-grab lg:active:cursor-grabbing", ready ? "opacity-100" : "opacity-0")}>
-        <World current={current} still={still} sky={sky} find={find} onPick={pick} onReady={() => setReady(true)} />
+        <World current={current} still={still} sky={sky} season={season} find={find} onPick={pick} onReady={() => setReady(true)} />
       </div>
       <nav aria-label={labels.workList} className={cn("transition-opacity duration-500", ready ? "opacity-100" : "pointer-events-none opacity-0")}>
         {orderedWorks.map((w) => (

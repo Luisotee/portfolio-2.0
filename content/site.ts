@@ -46,35 +46,33 @@ export const world = {
   sky: { day: "Make it day", dusk: "Make it sunset", night: "Make it night" },
 }
 
-/** What the visitor can try in a place, and what the place answers. */
-export const controls = {
+/** The apps that run inside the project pages. */
+export const apps = {
   mesh: {
-    ask: "The red boxes are bugs. Should another company’s model check the work before it ships?",
-    on: "Check it",
-    off: "Just ship",
-    caught: "bugs sent back",
-    escaped: "bugs shipped",
+    title: "The agent-mesh app, with a lead and its agents at work",
+    note: "This is the real app, on a saved example. Open any agent to read what it is doing.",
+    larger: "Full screen",
   },
-  tour: {
-    ask: "You’re in Seville. How long do you have?",
-    hours: [
-      { value: 1.5, label: "1½ h" },
-      { value: 2.5, label: "2½ h" },
-      { value: 3.5, label: "3½ h" },
-    ],
-    minutes: (n: number) => `${n} min`,
-  },
-  fire: {
-    ask: "You’re in the brigade and you see smoke. Tell the group.",
-    report: "Send a voice note",
-    voice: "“There’s fire in the dry grass by the river.”",
-    check: "Grass fire by the river, at your pin. Shall I file it?",
-    yes: "Yes, file it",
-    no: "No",
-    filed: "Filed. It’s on the map and the brigade is on its way.",
-    out: "The fire is out.",
-    again: "Start again",
-  },
+  tour: { title: "The TourLore app, planning a walk in Seville" },
+}
+
+/** The brigade's group chat on Terra Krya's page. Sample content. */
+export const fire = {
+  group: "Fire brigade",
+  members: "Curupira and 14 others",
+  someone: "Ana",
+  smoke: "I smell smoke near the river. Can anyone see it?",
+  report: "Report it by voice",
+  voice: "“There’s fire in the dry grass by the river, heading for the road.”",
+  agent: "Curupira",
+  check: "Grass fire by the river, moving toward the road, at your location. Shall I file it?",
+  yes: "Yes, file it",
+  filed: "Filed. It’s on the map, and the truck is on its way.",
+  question: "How wide should a firebreak be in tall grass?",
+  answer: "At least twice the height of the grass, and wider when the wind is strong.",
+  source: "Brigade manual, page 23",
+  again: "Start again",
+  note: "There is no app to install: the agent lives in the WhatsApp group. Rebuilt with sample content.",
 }
 
 export type ContactKind = "email" | "cv" | "github" | "linkedin"
@@ -104,7 +102,6 @@ export const labels = {
   allWork: "Back to the world",
   workList: "Work",
   did: "What I did",
-  onScreen: "On screen",
   builtWith: "Built with",
   next: "Next",
   onGithub: "on GitHub",

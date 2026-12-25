@@ -4,16 +4,6 @@ const rebuilt = "Rebuilt with sample content."
 
 /** Keyed by the work's slug. Every demo plays by itself, so no step may need a click. */
 export const demos: Record<string, Demo> = {
-  "agent-mesh": {
-    note: rebuilt,
-    steps: [
-      { caption: "You write one request. A lead agent splits it into tasks.", moments: [1500, 2600] },
-      { caption: "The risky task needs an approved plan before anyone edits.", moments: [4200] },
-      { caption: "Each task goes to a model that is good enough for it.", moments: [2800] },
-      { caption: "Another company’s model reviews the work and finds a bug.", moments: [4200] },
-      { caption: "The bug gets fixed, and all three tasks are merged.", moments: [2400, 1500] },
-    ],
-  },
   tourlore: {
     note: "Real screens from the app.",
     steps: [
@@ -21,15 +11,6 @@ export const demos: Record<string, Demo> = {
       { caption: "An agent searches the map and picks stops that fit the time.", moments: [3400] },
       { caption: "They become a route, in walking order.", moments: [3000] },
       { caption: "At each stop it tells you the story of the place.", moments: [1500] },
-    ],
-  },
-  "terra-krya": {
-    note: rebuilt,
-    steps: [
-      { caption: "A brigade member reports a fire by voice, in the group they already use.", moments: [2000] },
-      { caption: "The agent repeats what it understood and waits for a yes.", moments: [3200, 1200] },
-      { caption: "Only then does the fire go on the map.", moments: [3200] },
-      { caption: "It also answers from the brigade’s manuals, and names the page.", moments: [1800, 1500] },
     ],
   },
   tapnote: {

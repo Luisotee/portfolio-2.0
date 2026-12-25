@@ -1,18 +1,14 @@
 "use client"
 
 import { AkdoScene } from "./akdo"
-import { MeshScene } from "./mesh"
 import type { SceneProps } from "./parts"
 import { AwanaScene, HuaweiScene } from "./small"
 import { TapnoteScene } from "./tapnote"
-import { TerraScene } from "./terra"
 import { TourScene } from "./tour"
 import { UnderdogsScene } from "./underdogs"
 
 const scenes: Record<string, React.ComponentType<SceneProps>> = {
-  "agent-mesh": MeshScene,
   tourlore: TourScene,
-  "terra-krya": TerraScene,
   tapnote: TapnoteScene,
   akdo: AkdoScene,
   underdogs: UnderdogsScene,

@@ -7,7 +7,7 @@ export type Vec = [number, number, number]
 /** Bottom-centre position, size, colour, turn around the vertical axis. */
 export type Item = { at: Vec; size: Vec; color: string; turn?: number }
 
-const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
+export const box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0)
 const cone = new THREE.ConeGeometry(0.5, 1, 7).translate(0, 0.5, 0)
 const ball = new THREE.IcosahedronGeometry(0.5, 1).translate(0, 0.5, 0)
 const tube = new THREE.CylinderGeometry(0.5, 0.5, 1, 20).translate(0, 0.5, 0)
@@ -50,6 +50,20 @@ export function Part({ shape = "box", at = [0, 0, 0], size = [1, 1, 1], color, g
   return (
     <mesh geometry={shapes[shape]} position={at} scale={size} rotation={[0, turn, 0]} castShadow receiveShadow {...props}>
       <meshStandardMaterial color={color} roughness={0.85} flatShading emissive={color} emissiveIntensity={glow ?? 0} />
+    </mesh>
+  )
+}
+
+/** A straight bar between two points. */
+export function Beam({ from, to, color }: { from: Vec; to: Vec; color: string }) {
+  const { at, size, quaternion } = useMemo(() => {
+    const a = new THREE.Vector3(...from)
+    const way = new THREE.Vector3(...to).sub(a)
+    return { at: a, size: way.length(), quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize()) }
+  }, [from, to])
+  return (
+    <mesh geometry={box} position={at} quaternion={quaternion} scale={[0.2, size, 0.2]} castShadow>
+      <meshStandardMaterial color={color} flatShading />
     </mesh>
   )
 }

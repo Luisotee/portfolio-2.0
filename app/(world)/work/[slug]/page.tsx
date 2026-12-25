@@ -3,12 +3,10 @@ import type { Metadata } from "next"
 import Link from "next/link"
 import { notFound } from "next/navigation"
 
+import { WorkApp } from "@/components/apps/work-app"
 import { ContactLinks } from "@/components/contact-links"
-import { DemoPlayer } from "@/components/demos/demo-player"
 import { JsonLd } from "@/components/json-ld"
 import { GithubIcon } from "@/components/icons/github-icon"
-import { Controls } from "@/components/world/controls"
-import { demos } from "@/content/demos"
 import { labels, site } from "@/content/site"
 import { works } from "@/content/works"
 import { placeClass } from "@/lib/colors"
@@ -37,10 +35,9 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
   const work = findWork((await params).slug)
   if (!work) notFound()
-  const demo = demos[work.slug]
   const next = nextWork(work.slug)
   return (
-    <article className={cn("pointer-events-auto mt-[46svh] rounded-t-3xl px-4 pt-5 pb-10 duration-500 ease-out-strong lg:mt-0 lg:min-h-svh lg:w-[42vw] lg:rounded-none lg:px-10 lg:pt-7 motion-safe:animate-in motion-safe:slide-in-from-bottom-16 lg:motion-safe:slide-in-from-bottom-0 lg:motion-safe:slide-in-from-left-24", placeClass[work.color])}>
+    <article className={cn("pointer-events-auto mt-[46svh] overflow-x-clip rounded-t-3xl px-4 pt-5 pb-10 duration-500 ease-out-strong lg:mt-0 lg:min-h-svh lg:w-[42vw] lg:rounded-none lg:px-10 lg:pt-7 motion-safe:animate-in motion-safe:slide-in-from-bottom-16 lg:motion-safe:slide-in-from-bottom-0 lg:motion-safe:slide-in-from-left-24", placeClass[work.color])}>
       <JsonLd data={jsonLdGraph(workPageNode(work))} />
       <Link href="/" className="inline-flex h-11 items-center gap-2 text-lg font-bold underline-offset-4 hover:underline">
         <ArrowLeft className="size-5" />
@@ -53,7 +50,7 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
         {work.kind === "company" && ` at ${work.name}`}. {work.where}, {work.when}.
       </p>
       <div className="mt-7 empty:hidden">
-        <Controls slug={work.slug} />
+        <WorkApp slug={work.slug} />
       </div>
       <p className="mt-7 text-xl leading-snug lg:text-2xl">{work.what}</p>
       {work.parts?.map((p) => (
@@ -82,12 +79,6 @@ export default async function WorkPage({ params }: PageProps<"/work/[slug]">) {
           {work.link.label}
           <ExternalLink className="size-5" />
         </a>
-      )}
-      {demo && (
-        <>
-          <h2 className="mt-12 text-2xl font-extrabold tracking-[-0.02em]">{labels.onScreen}</h2>
-          <DemoPlayer slug={work.slug} demo={demo} className="mt-4 h-[44rem]" />
-        </>
       )}
       {work.tools.length > 0 && (
         <>

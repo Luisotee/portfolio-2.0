@@ -130,3 +130,21 @@
     cursor: pointer;
   }
 }
+
+/* The next thing to press in a demo. It rests most of the time. */
+@theme {
+  --animate-nudge: nudge 3.2s var(--ease-out-strong, ease-out) 1.2s infinite;
+  @keyframes nudge {
+    0%,
+    24%,
+    100% {
+      transform: none;
+    }
+    8% {
+      transform: scale(1.12);
+    }
+    16% {
+      transform: scale(0.98);
+    }
+  }
+}

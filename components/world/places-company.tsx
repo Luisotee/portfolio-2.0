@@ -4,7 +4,7 @@ import { useFrame } from "@react-three/fiber"
 import { useRef } from "react"
 import * as THREE from "three"
 
-import { Many, Part, Person, type Item } from "./kit"
+import { Beam, box, Many, Part, Person, type Item, type Vec } from "./kit"
 import { useWorld } from "./store"
 
 /** Terra Krya: a fire in the forest, and the brigade that hears about it. */
@@ -22,7 +22,7 @@ export function Forest() {
     const want = fire === 4 ? 0 : 1
     size.current += (want - size.current) * dt * 1.6
     if (flames.current) {
-      flames.current.scale.setScalar(Math.max(0.001, size.current))
+      flames.current.scale.setScalar(Math.max(0.001, size.current) * 1.6)
       flames.current.children.forEach((f, i) => f.scale.setY(1.1 + Math.sin(t * 9 + i * 2) * 0.35 + (i === 1 ? 0.8 : 0)))
     }
     smoke.current.forEach((s, i) => {
@@ -135,19 +135,34 @@ export function Lecture() {
   )
 }
 
+const brick = "#a94f3f"
+const steel = "#c8372d"
+/** The mine at Zollverein in Essen, whose winding tower stands for the whole region's industry. */
 const plant: Item[] = [
   { at: [0, 0, 0], size: [15, 0.2, 10], color: "#cfe6bd" },
-  { at: [-1.4, 0.2, -2], size: [9.4, 2.4, 4.6], color: "#86e35f" },
-  { at: [-1.4, 0.2, 0.32], size: [2.2, 1.6, 0.1], color: "#0b2414" },
-  { at: [5.4, 0.2, -2], size: [2.6, 1.6, 3.4], color: "#ffffff" },
+  { at: [-4.4, 0.2, -2.2], size: [4.4, 2.6, 4.2], color: brick },
+  { at: [-0.4, 0.2, -2.6], size: [3.6, 3.8, 3.2], color: brick },
+  { at: [4.6, 0.2, -2.6], size: [4, 2, 3.4], color: brick },
+  { at: [-4.4, 1.5, -0.08], size: [3.8, 0.5, 0.08], color: "#ffe9c9" },
+  { at: [-0.4, 2.7, -0.98], size: [3, 0.5, 0.08], color: "#ffe9c9" },
+  { at: [4.6, 1.2, -0.88], size: [3.4, 0.4, 0.08], color: "#ffe9c9" },
+  // The wheels' platform on top of the hall
+  { at: [-0.4, 8, -2.6], size: [2.8, 0.26, 1.4], color: steel },
   { at: [0, 0.2, 2.8], size: [11, 0.5, 0.9], color: "#0b2414" },
 ]
-const saw: Item[] = [0, 1, 2].map((i) => ({ at: [-4.5 + i * 3.13, 2.6, -2], size: [3.13, 1.2, 4.6], color: "#4fae3f" }))
-const stacks: Item[] = [{ at: [4.9, 1.8, -2.8], size: [0.8, 4.4, 0.8], color: "#ffffff" }, { at: [6, 1.8, -2.8], size: [0.8, 3.4, 0.8], color: "#ffffff" }]
+/** Legs of the winding tower: straight ones on the hall, leaning ones to the ground. */
+const legs: [Vec, Vec][] = [-0.5, 0.5].flatMap((z): [Vec, Vec][] => [
+  [[-1.6, 4, -2.6 + z], [-1.6, 8, -2.6 + z]],
+  [[0.8, 4, -2.6 + z], [0.8, 8, -2.6 + z]],
+  [[3.4, 2.2, -2.6 + z], [0.9, 8, -2.6 + z]],
+  [[-4.2, 2.8, -2.6 + z], [-1.7, 8, -2.6 + z]],
+])
+const stacks: Item[] = [{ at: [6, 2.2, -3.4], size: [0.8, 4, 0.8], color: brick }]
 /** Akdo.ai: the safety rules leave the office as lessons and reach the people on the line. */
 export function Factory() {
   const sheets = useRef<(THREE.Mesh | null)[]>([])
   const puffs = useRef<(THREE.Mesh | null)[]>([])
+  const wheels = useRef<(THREE.Group | null)[]>([])
   useFrame(({ clock }) => {
     const t = clock.elapsedTime
     sheets.current.forEach((s, i) => {
@@ -159,14 +174,27 @@ export function Factory() {
     puffs.current.forEach((p, i) => {
       if (!p) return
       const u = (t * 0.2 + i / 4) % 1
-      p.position.set(4.9 + u * 1.4, 6.1 + u * 3, -2.8)
+      p.position.set(6 + u * 1.4, 6.1 + u * 3, -3.4)
       p.scale.setScalar(0.4 + u * 1.3)
     })
+    wheels.current.forEach((w, i) => w && (w.rotation.z = t * (i ? -1.4 : 1.4)))
   })
   return (
     <>
       <Many items={plant} />
-      <Many shape="gable" items={saw} />
+      {legs.map(([a, b], i) => (
+        <Beam key={i} from={a} to={b} color={steel} />
+      ))}
+      {[-1, 0.2].map((x, i) => (
+        <group key={x} ref={(g) => { wheels.current[i] = g }} position={[x, 8.9, -2.6]}>
+          <mesh castShadow>
+            <torusGeometry args={[0.72, 0.09, 6, 24]} />
+            <meshStandardMaterial color={steel} flatShading />
+          </mesh>
+          <Part at={[0, -0.7, 0]} size={[0.08, 1.4, 0.08]} color={steel} />
+          <Part at={[-0.7, 0, 0]} size={[1.4, 0.08, 0.08]} color={steel} />
+        </group>
+      ))}
       <Many shape="tube" items={stacks} />
       {[0, 1, 2, 3].map((i) => (
         <Part key={i} ref={(m: THREE.Mesh | null) => { sheets.current[i] = m }} size={[0.7, 0.9, 0.12]} color="#ffffff" />
@@ -185,42 +213,54 @@ export function Factory() {
   )
 }
 
-const floors = [0, 1, 2, 3]
-const office: Item[] = [
-  { at: [0, 0, 0], size: [10, 0.2, 7], color: "#ffd3e2" },
-  ...floors.flatMap((f): Item[] => [
-    { at: [0, 0.2 + f * 1.35, -0.6], size: [5.6, 0.2, 4], color: "#ff8fb8" },
-    { at: [0, 0.4 + f * 1.35, -2.4], size: [5.6, 1.15, 0.3], color: "#ffffff" },
-  ]),
-  { at: [0, 5.6, -0.6], size: [5.8, 0.24, 4.2], color: "#ff5c94" },
-  { at: [-2.7, 0.2, 1.2], size: [0.2, 5.4, 0.2], color: "#ff5c94" },
-  { at: [2.7, 0.2, 1.2], size: [0.2, 5.4, 0.2], color: "#ff5c94" },
+const bronze = "#5c4650"
+const storeys = 9
+/** Three wings of different heights around one core, like the city hall in Essen. */
+const wings: { at: [number, number]; size: [number, number]; from: number; to: number }[] = [
+  { at: [0, 0.9], size: [2.6, 2.6], from: 0, to: 9 },
+  { at: [-2.1, -0.9], size: [2.4, 2.4], from: 0, to: 7 },
+  { at: [1.9, -1.1], size: [2, 2.2], from: 0, to: 6 },
 ]
+const cityHall: Item[] = [
+  { at: [0, 0, 0], size: [10, 0.2, 7], color: "#ffd3e2" },
+  { at: [0, 0.2, 0], size: [8, 0.9, 5.4], color: "#ff8fb8" },
+  ...wings.map((w): Item => ({ at: [w.at[0], 1.1, w.at[1]], size: [w.size[0], w.to * 0.95 + 0.5, w.size[1]], color: bronze })),
+]
+const bands = wings.flatMap((w) => Array.from({ length: w.to }, (_, floor) => ({ floor, at: [w.at[0], 1.35 + floor * 0.95, w.at[1]] as Vec, size: [w.size[0] + 0.08, 0.5, w.size[1] + 0.08] as Vec })))
 /** Underdogs: one new client, and the routine runs up the floors by itself. */
 export function Office() {
-  const screens = useRef<(THREE.Mesh | null)[]>([])
+  const lights = useRef<THREE.InstancedMesh>(null)
   const lift = useRef<THREE.Mesh>(null)
+  const shown = useRef(-1)
   useFrame(({ clock }) => {
-    const u = (clock.elapsedTime * 0.55) % 5.4
-    screens.current.forEach((s, i) => {
-      if (!s) return
-      const on = u > Math.floor(i / 3) + (i % 3) * 0.25
-      const m = s.material as THREE.MeshStandardMaterial
-      m.color.set(on ? "#56dfc4" : "#5b2038")
-      m.emissive.set(on ? "#56dfc4" : "#000000")
-    })
-    lift.current?.position.set(3.4, 0.2 + Math.min(u, 4) * 1.35, 0)
+    const u = (clock.elapsedTime * 1.3) % (storeys + 4)
+    lift.current?.position.set(1.7, 1.1 + Math.min(u, storeys - 1) * 0.95, 1.5)
+    const mesh = lights.current
+    const now = Math.floor(u)
+    if (!mesh || shown.current === now) return
+    if (shown.current < 0) {
+      const o = new THREE.Object3D()
+      bands.forEach((b, i) => {
+        o.position.set(...b.at)
+        o.scale.set(...b.size)
+        o.updateMatrix()
+        mesh.setMatrixAt(i, o.matrix)
+      })
+      mesh.instanceMatrix.needsUpdate = true
+      mesh.computeBoundingSphere()
+    }
+    shown.current = now
+    const c = new THREE.Color()
+    bands.forEach((b, i) => mesh.setColorAt(i, c.set(b.floor <= now ? "#ffd98a" : "#a9b4c8")))
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
   })
   return (
     <>
-      <Many items={office} />
-      {floors.flatMap((f) => [-1.7, 0, 1.7].map((x, i) => (
-        <group key={`${f}${x}`} position={[x, 0.4 + f * 1.35, -0.9]}>
-          <Part ref={(m: THREE.Mesh | null) => { screens.current[f * 3 + i] = m }} at={[0, 0.3, 0]} size={[0.9, 0.55, 0.1]} color="#5b2038" glow={0.7} />
-          <Part size={[1.1, 0.28, 0.6]} color="#ffffff" />
-        </group>
-      )))}
-      <Part ref={lift} size={[0.8, 0.8, 0.8]} color="#ffd23f" />
+      <Many items={cityHall} />
+      <instancedMesh ref={lights} args={[box, undefined, bands.length]}>
+        <meshBasicMaterial />
+      </instancedMesh>
+      <Part ref={lift} size={[0.7, 0.7, 0.7]} color="#ff5c94" glow={0.4} />
     </>
   )
 }

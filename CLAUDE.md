@@ -37,7 +37,11 @@ Vercel deploys `main` automatically. The canonical domain is `www.luisotee.com`;
 - `stage.tsx` is what loads first: the names (real links), the clock and the sky. It loads `world.tsx`, which holds everything that needs three.js, after the text is on screen. Never import three.js from a file that `stage.tsx` imports directly.
 - `map.ts` says where each place stands. `places-own.tsx` and `places-company.tsx` draw them, and `land.tsx` the ground, houses, trees and traffic. All of it is modelled in code with `kit.tsx`: `Many` for still things (one draw call per shape), `Part` for things that move.
 - What moves in a place shows what the work does. No decoration for its own sake.
-- `controls.tsx` holds what a visitor can try. A control writes to `store.ts` and the place acts on it, so every control changes something you can see.
+- The river is a border: west of it is Brazil's rainforest, the same all year. East of it is a town with Essen's season (`Season` in `land.tsx`) and two of its landmarks, the city hall (Underdogs) and Zollverein (Akdo.ai).
+- `components/apps/` shows each work in use, at the top of its page: the real app where it can run, else a replay of its screens (`components/demos/`). Never invent a control panel the product doesn't have.
+  - agent-mesh is its real web app, built into `public/apps/agent-mesh/` with sample data and no server. Never edit that folder: change `scripts/agent-mesh-demo/` and run its `build.sh`.
+  - TourLore is the real app served by `tourlore.co/embed/app`; its real screens stand in where that can't load. Its code is private, so it never goes into this repo.
+  - Terra Krya is the brigade's WhatsApp group. What is filed there goes through `store.ts` and happens in the world.
 - The page takes the colour of the sky over Essen: `data-sky` on `<html>` is `day`, `dusk` or `night`.
 - Name, role, contact links and the full list of work are normal HTML. The page must make sense if the world never loads.
 
@@ -45,7 +49,7 @@ Vercel deploys `main` automatically. The canonical domain is `www.luisotee.com`;
 - `works.ts` holds every piece of work. An entry gets a page, a row in the list, a sitemap entry and a link preview. Give it a spot in `map.ts` and a drawing in `world.tsx` too.
 - `demos.ts` holds the steps, captions and timing of each screen demo, keyed by slug.
 - `privacy.ts` holds the `/privacy` policy. Change its `effective` date with the wording.
-- `site.ts` holds identity, intro, contact links, the controls' wording and `labels`. New copy goes in `content/`, never in JSX.
+- `site.ts` holds identity, intro, contact links, the wording around the apps and `labels`. New copy goes in `content/`, never in JSX.
 
 **Copy rules.** This repo is public.
 - Luis's location is Essen, Germany (CET/CEST). Use that wherever copy, metadata or structured data gives a location or timezone.
