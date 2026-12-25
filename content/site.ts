@@ -36,24 +36,59 @@ export const seo = {
 }
 
 export const intro = {
-  title: `${jobTitle}.`,
-  /** The one place that mentions citizenship. */
-  place: "Essen, Germany. EU citizen, open to relocating.",
+  title: "I build AI agents, and the apps around them.",
+  text: "Full-stack and AI engineer in Essen, Germany. EU citizen, happy to relocate.",
+  hint: "Every place here is something I built. Pick one.",
+}
+
+export const world = {
+  clock: (time: string) => `${time} in Essen`,
+  sky: { day: "Make it day", dusk: "Make it sunset", night: "Make it night" },
+}
+
+/** What the visitor can try in a place, and what the place answers. */
+export const controls = {
+  mesh: {
+    ask: "The red boxes are bugs. Should another company’s model check the work before it ships?",
+    on: "Check it",
+    off: "Just ship",
+    caught: "bugs sent back",
+    escaped: "bugs shipped",
+  },
+  tour: {
+    ask: "You’re in Seville. How long do you have?",
+    hours: [
+      { value: 1.5, label: "1½ h" },
+      { value: 2.5, label: "2½ h" },
+      { value: 3.5, label: "3½ h" },
+    ],
+    minutes: (n: number) => `${n} min`,
+  },
+  fire: {
+    ask: "You’re in the brigade and you see smoke. Tell the group.",
+    report: "Send a voice note",
+    voice: "“There’s fire in the dry grass by the river.”",
+    check: "Grass fire by the river, at your pin. Shall I file it?",
+    yes: "Yes, file it",
+    no: "No",
+    filed: "Filed. It’s on the map and the brigade is on its way.",
+    out: "The fire is out.",
+    again: "Start again",
+  },
 }
 
 export type ContactKind = "email" | "cv" | "github" | "linkedin"
 /** The first one is the main button. */
 export const contacts: { kind: ContactKind; label: string; href: string }[] = [
-  { kind: "email", label: "Email me", href: `mailto:${site.email}` },
+  { kind: "email", label: "Email", href: `mailto:${site.email}` },
   { kind: "cv", label: "CV", href: resume.path },
   { kind: "github", label: "GitHub", href: "https://github.com/Luisotee" },
   { kind: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/luisotee" },
 ]
 
-/** The last room on the home page. */
-export const freeRoom = {
-  title: "This room is free",
-  text: "Tell me what you’d like built in it.",
+/** The end of the home page. */
+export const contact = {
+  title: "Have something to build?",
   facts: [
     { name: "Work", text: "Full-time or contract. Remote, hybrid or on-site." },
     { name: "Languages", text: "Portuguese (native), English (C2), Spanish (A2), German (A1)." },
@@ -66,9 +101,10 @@ export const labels = {
   contact: "Contact",
   own: "My own products",
   company: "Built for companies",
-  allWork: "All work",
+  allWork: "Back to the world",
   workList: "Work",
   did: "What I did",
+  onScreen: "On screen",
   builtWith: "Built with",
   next: "Next",
   onGithub: "on GitHub",

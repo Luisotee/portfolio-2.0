@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Personal portfolio (a home page and one page per piece of work): Next.js 16 (App Router, Turbopack, `cacheComponents` on), Tailwind CSS v4, shadcn/ui on **Base UI** (not Radix), Motion (`motion/react`). Use pnpm for everything.
+Personal portfolio (a home page and one page per piece of work): Next.js 16 (App Router, Turbopack, `cacheComponents` on), Tailwind CSS v4, shadcn/ui on **Base UI** (not Radix), Motion (`motion/react`), three.js through react-three-fiber and drei. Use pnpm for everything.
 
 Next.js 16 has breaking changes compared with older versions. Before using an unfamiliar Next API, read the bundled docs in `node_modules/next/dist/docs/` (see `AGENTS.md`).
 
@@ -32,49 +32,51 @@ Vercel deploys `main` automatically. The canonical domain is `www.luisotee.com`;
 
 ## Architecture
 
-**The idea is a house of rooms.** Each piece of work is a room with its own colour. On the home page the rooms are closed: name, role, one line and a window onto the demo. Clicking one opens its page, `/work/<slug>`.
+**The idea is one small living world.** Each piece of work is a place in a 3D scene: a workshop, an old town, a factory. The scene (`components/world/stage.tsx`) sits in the shared layout `app/(world)/layout.tsx`, so opening `/work/<slug>` flies the camera there and never replaces the world.
+
+- `stage.tsx` is what loads first: the names (real links), the clock and the sky. It loads `world.tsx`, which holds everything that needs three.js, after the text is on screen. Never import three.js from a file that `stage.tsx` imports directly.
+- `map.ts` says where each place stands. `places-own.tsx` and `places-company.tsx` draw them, and `land.tsx` the ground, houses, trees and traffic. All of it is modelled in code with `kit.tsx`: `Many` for still things (one draw call per shape), `Part` for things that move.
+- What moves in a place shows what the work does. No decoration for its own sake.
+- `controls.tsx` holds what a visitor can try. A control writes to `store.ts` and the place acts on it, so every control changes something you can see.
+- The page takes the colour of the sky over Essen: `data-sky` on `<html>` is `day`, `dusk` or `night`.
+- Name, role, contact links and the full list of work are normal HTML. The page must make sense if the world never loads.
 
 **Content is data, components only render it.** All copy lives in typed files in `content/`, with types in `content/types.ts`:
-- `works.ts` holds every room (`works`) and the open-source projects that only link to GitHub (`smallWorks`).
-- `demos.ts` holds each demo's steps, captions and timing, keyed by slug.
+- `works.ts` holds every piece of work. An entry gets a page, a row in the list, a sitemap entry and a link preview. Give it a spot in `map.ts` and a drawing in `world.tsx` too.
+- `demos.ts` holds the steps, captions and timing of each screen demo, keyed by slug.
 - `privacy.ts` holds the `/privacy` policy. Change its `effective` date with the wording.
-- `site.ts` holds identity, intro, contact links, the last room and `labels` (interface copy such as "All work").
-
-Adding an entry to `works` should never require touching a component, and there is no limit on how many there are. Keep it that way, and put new copy in `content/` rather than in JSX. A new demo also needs a scene in `components/demos/`, registered in `scene.tsx`; a room without one still works.
+- `site.ts` holds identity, intro, contact links, the controls' wording and `labels`. New copy goes in `content/`, never in JSX.
 
 **Copy rules.** This repo is public.
 - Luis's location is Essen, Germany (CET/CEST). Use that wherever copy, metadata or structured data gives a location or timezone.
-- Say that he is an EU citizen once, in `intro.place`. Don't add "no visa needed" or repeat it elsewhere.
+- Say that he is an EU citizen once, in `intro.text`. Don't add "no visa needed" or repeat it elsewhere.
 - Every figure in `works.ts` is on the résumé. Never change a figure to make the check pass.
 - Leave out activity counts (messages, PRs, tests, stars, repos): they say nothing to a hiring manager.
-- There is no list of technologies. A tool appears only in the room where it was used, with what it did there. Name the category (LLMs), and the product in the text.
+- There is no list of technologies. A tool appears only on the page of the work it was used in, with what it did there. Name the category (LLMs), and the product in the text.
 - agent-mesh was designed and directed by Luis and built with its own agents. Don't write that he hand-wrote it.
 - Mindprint and BrightConnect Voicebot are throwaway projects. Never show them.
 
-**Never lose the visitor.** `RoomList` shows every room in the same fixed order on every work page (`orderedWorks` in `lib/works.ts`): the open one stays in its place, marked. Don't reorder it or take the open one out.
-
-**Demos play by themselves.** `DemoPlayer` keeps time and a scene only draws the moment it is given, so a scene must never wait for a click. Each step has a caption saying what is happening. With reduced motion the player opens on the last step and waits. A closed room shows one still moment (`still`).
+**Demos play by themselves.** `DemoPlayer` keeps time and a scene only draws the moment it is given, so a scene must never wait for a click. Each step has a caption saying what is happening. With reduced motion the player opens on the last step and waits.
 
 **Structured data.** `lib/json-ld.ts` builds the schema.org nodes, typed with `schema-dts`. The layout emits none: each page renders its own `<JsonLd data={jsonLdGraph(...pageNodes)} />`, which adds the site-wide Person and WebSite, so a new route must opt in. Pages reference the Person by `@id` and never repeat it. Don't add dates from `new Date()`.
 
-**Link previews.** `lib/og-image.tsx` draws them, for the root and for each work page. `ImageResponse` can't read woff2, so its fonts are ttf files in `assets/fonts/`.
+**Link previews.** `lib/og-image.tsx` draws them, for each work page; the home page uses a picture of the world (`app/opengraph-image.png`). `ImageResponse` can't read woff2, so its fonts are ttf files in `assets/fonts/`.
 
 **Links.** External links open in the same tab: no `target="_blank"`. Visitors who want a new tab can middle-click or ⌘-click, and Back restores the page from the back-forward cache.
 
 ## Styling rules
 
 - **`app/globals.css` is the only stylesheet.** Use Tailwind utilities and shadcn tokens; no inline `style=` and no other CSS files. The exception is `lib/og-image.tsx`: `ImageResponse` only understands style objects.
-- **The site is dark only.** The palette is in `:root`, and `<html>` carries the `dark` class so shadcn's `dark:` variants apply.
-- **Room colours** are pairs of theme tokens, a ground and its ink (`mint`/`mint-ink`). A new one goes in `globals.css`, `RoomColor` and both maps in `lib/colors.ts`. Text on a ground uses its full ink, never a faded one, to keep the contrast.
-- **Display sizes** are theme tokens `text-name`, `text-title` and `text-room`. A new custom `text-*` size must also be registered in `lib/utils.ts`. Without that, `cn` treats it as a color and drops it in merges.
+- **Sky colours** are in `:root` and `:root[data-sky=…]`. `ink` and `paper` stay the same at any hour.
+- **Place colours** are pairs of theme tokens, a ground and its ink (`mint`/`mint-ink`). A new one goes in `globals.css`, `PlaceColor` and both maps in `lib/colors.ts`. Text on a ground uses its full ink, never a faded one, to keep the contrast.
+- **Display sizes** are theme tokens `text-name` and `text-title`. A new custom `text-*` size must also be registered in `lib/utils.ts`. Without that, `cn` treats it as a color and drops it in merges.
 - **Imports:** `cn` is created with `createCn` from the `cn` package, not clsx/tailwind-merge. Generated `components/ui/*` files are switched to import from `@/lib/utils`; do the same for newly added shadcn components.
 
 ## Motion rules
 
 - **Animate only transform and opacity.** Generated shadcn components had `transition-all`/`transition` swapped for `transition-transform` or `transition-[transform,opacity]`, so hover color changes are instant. Re-apply that change to any new shadcn component.
-- **Opening a room** is a React `<ViewTransition>`: the room on the home page, its page and its place in the list share the name `room-<slug>`, so one grows into the other. The CSS is at the end of `globals.css`.
-- **Reduced motion:** `MotionProvider` sets `MotionConfig reducedMotion="user"`, and the view transition is instant.
-- **No entrance animations** on scroll or load. Motion only answers an action or explains something in a demo.
+- **Reduced motion:** the world stands still and the camera jumps instead of flying (`still` in `stage.tsx`). `MotionProvider` sets `MotionConfig reducedMotion="user"` for the demos.
+- **No entrance animations on scroll.** The world builds itself once on opening; after that, motion answers an action or shows what the work does.
 
 ## Base UI / shadcn notes
 

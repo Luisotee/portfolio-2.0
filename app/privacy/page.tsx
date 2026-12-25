@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     title,
     description: privacy.description,
     // The root card (app/opengraph-image.tsx) isn't inherited once a page sets openGraph.
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: site.title }],
+    images: [{ url: "/opengraph-image.png", width: 1200, height: 630, alt: site.title }],
   },
 }
 

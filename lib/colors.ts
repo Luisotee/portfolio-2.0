@@ -1,7 +1,7 @@
-import type { RoomColor } from "@/content/types"
+import type { PlaceColor } from "@/content/types"
 
 /** Written out in full so Tailwind finds them. The colours are tokens in app/globals.css. */
-export const roomClass: Record<RoomColor, string> = {
+export const placeClass: Record<PlaceColor, string> = {
   mint: "bg-mint text-mint-ink",
   coral: "bg-coral text-coral-ink",
   amber: "bg-amber text-amber-ink",
@@ -10,10 +10,11 @@ export const roomClass: Record<RoomColor, string> = {
   rose: "bg-rose text-rose-ink",
   sky: "bg-sky text-sky-ink",
   sand: "bg-sand text-sand-ink",
+  red: "bg-red text-red-ink",
 }
 
 /** The same colours for link previews, which can't read CSS. Mirrors app/globals.css. */
-export const roomHex: Record<RoomColor, { ground: string; ink: string }> = {
+export const placeHex: Record<PlaceColor, { ground: string; ink: string }> = {
   mint: { ground: "#56dfc4", ink: "#062b25" },
   coral: { ground: "#f0946f", ink: "#260f05" },
   amber: { ground: "#ffc629", ink: "#241a00" },
@@ -21,6 +22,6 @@ export const roomHex: Record<RoomColor, { ground: string; ink: string }> = {
   lime: { ground: "#86e35f", ink: "#0b2414" },
   rose: { ground: "#ff8fb8", ink: "#3a0619" },
   sky: { ground: "#8fd0ff", ink: "#04263f" },
-  sand: { ground: "#e3dccf", ink: "#241c10" },
+  sand: { ground: "#ffe3a8", ink: "#241c10" },
+  red: { ground: "#ff8878", ink: "#360700" },
 }
-export const houseHex = { ground: "#32104a", ink: "#fff4fb" }

@@ -4,6 +4,6 @@ import { createCn } from "cn/config"
 // `text-name` is treated as a font size and not as a text color.
 export const cn = createCn({
   extend: {
-    classGroups: { "font-size": [{ text: ["name", "room", "title"] }] },
+    classGroups: { "font-size": [{ text: ["name", "title"] }] },
   },
 })

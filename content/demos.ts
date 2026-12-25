@@ -6,7 +6,6 @@ const rebuilt = "Rebuilt with sample content."
 export const demos: Record<string, Demo> = {
   "agent-mesh": {
     note: rebuilt,
-    still: 4,
     steps: [
       { caption: "You write one request. A lead agent splits it into tasks.", moments: [1500, 2600] },
       { caption: "The risky task needs an approved plan before anyone edits.", moments: [4200] },
@@ -17,7 +16,6 @@ export const demos: Record<string, Demo> = {
   },
   tourlore: {
     note: "Real screens from the app.",
-    still: 2,
     steps: [
       { caption: "Ask in your own words: two hours in Seville, history and local food.", moments: [3200] },
       { caption: "An agent searches the map and picks stops that fit the time.", moments: [3400] },
@@ -27,8 +25,6 @@ export const demos: Record<string, Demo> = {
   },
   "terra-krya": {
     note: rebuilt,
-    still: 3,
-    stillEdge: "bottom",
     steps: [
       { caption: "A brigade member reports a fire by voice, in the group they already use.", moments: [2000] },
       { caption: "The agent repeats what it understood and waits for a yes.", moments: [3200, 1200] },
@@ -38,7 +34,6 @@ export const demos: Record<string, Demo> = {
   },
   tapnote: {
     note: rebuilt,
-    still: 3,
     steps: [
       { caption: "A recorded lecture becomes a note.", moments: [2200] },
       { caption: "The student asks the AI tutor what they didn’t understand.", moments: [1500, 2800] },
@@ -48,7 +43,6 @@ export const demos: Record<string, Demo> = {
   },
   akdo: {
     note: rebuilt,
-    still: 5,
     steps: [
       { caption: "A safety procedure becomes a drafted course.", moments: [1300, 600, 600, 1900] },
       { caption: "An expert reads it, comments and rates it.", moments: [3400] },
@@ -58,7 +52,6 @@ export const demos: Record<string, Demo> = {
   },
   underdogs: {
     note: rebuilt,
-    still: 4,
     steps: [
       { caption: "A new client signs up. This used to start an afternoon of copying.", moments: [2600] },
       { caption: "Now the routine runs by itself.", moments: [950, 950, 950, 950, 2000] },
@@ -67,7 +60,6 @@ export const demos: Record<string, Demo> = {
   },
   "awana-digital": {
     note: rebuilt,
-    still: 3,
     steps: [
       { caption: "Someone asks about their territory in a chat.", moments: [900, 2000] },
       { caption: "The agent looks through the reports.", moments: [2400] },
@@ -76,7 +68,6 @@ export const demos: Record<string, Demo> = {
   },
   huawei: {
     note: rebuilt,
-    still: 5,
     steps: [{ caption: "The tool reads the carrier’s portal, so nobody copies it by hand.", moments: [900, 700, 700, 700, 700, 1500] }],
   },
 }

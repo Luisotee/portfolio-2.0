@@ -1,7 +1,7 @@
 import { Analytics } from "@vercel/analytics/next"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 import type { Metadata, Viewport } from "next"
-import { Schibsted_Grotesk } from "next/font/google"
+import { Gabarito } from "next/font/google"
 
 import { MotionProvider } from "@/components/motion/motion-provider"
 import { labels, site } from "@/content/site"
@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 
 import "./globals.css"
 
-const schibsted = Schibsted_Grotesk({ variable: "--font-schibsted", subsets: ["latin"] })
+const gabarito = Gabarito({ variable: "--font-gabarito", subsets: ["latin"] })
 
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
@@ -24,13 +24,12 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   // Mirrors --background in :root of app/globals.css.
-  themeColor: "#32104a",
-  colorScheme: "dark",
+  themeColor: "#8fd3ff",
 }
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={cn("dark antialiased", schibsted.variable)}>
+    <html lang="en" className={cn("antialiased", gabarito.variable)}>
       <body className="min-h-svh">
         <a
           href="#main"

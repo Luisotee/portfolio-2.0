@@ -24,7 +24,7 @@ export function CopyEmailButton({ email }: { email: string }) {
   }
 
   return (
-    <Button onClick={copy} className="h-12 gap-2 bg-background px-5 text-base font-bold text-foreground hover:bg-raised [&_svg]:size-4.5!">
+    <Button onClick={copy} className="h-14 gap-2.5 rounded-xl bg-paper px-6 text-lg font-bold text-ink hover:bg-amber [&_svg]:size-5!">
       {copied ? <Check /> : <Copy />}
       <span aria-live="polite">{copied ? labels.copied : labels.copyEmail}</span>
     </Button>

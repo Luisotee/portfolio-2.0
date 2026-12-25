@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url"
 
 import { describe, expect, it } from "vitest"
 
-import { smallWorks, works } from "./works"
+import { works } from "./works"
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url))
 
@@ -41,17 +41,13 @@ describe.skipIf(!tex)("figures match the résumé (runs only with RESUME_TEX or 
   const body = tex ? readFileSync(tex, "utf8").split("\\begin{document}")[1] ?? "" : ""
   const onResume = new Set(figures(body))
 
-  it.each(works)("$name", ({ head, what, did, result, tools }) => {
-    const missing = [head, what, ...did, result, ...tools.map((t) => t.use)].flatMap((line) =>
+  it.each(works)("$name", ({ head, what, did, result, tools, parts }) => {
+    const missing = [head, what, ...did, result, ...tools.map((t) => t.use), ...(parts?.map((p) => p.text) ?? [])].flatMap((line) =>
       figures(line)
         .filter((n) => !onResume.has(n))
         .map((n) => `${n} in "${line}"`)
     )
     expect(missing, "add the figure to the résumé or take it out").toEqual([])
-  })
-
-  it.each(smallWorks)("$name", ({ text }) => {
-    expect(figures(text).filter((n) => !onResume.has(n))).toEqual([])
   })
 })
 

@@ -1,6 +1,6 @@
 # Portfolio
 
-Next.js (App Router), Tailwind CSS v4, shadcn/ui (Base UI) and Motion.
+Next.js (App Router), Tailwind CSS v4, shadcn/ui (Base UI), Motion and react-three-fiber.
 
 ```bash
 pnpm install
@@ -13,9 +13,9 @@ pnpm lint && pnpm test
 
 All copy lives in typed files in `content/`. Components only render it.
 
-- `content/works.ts`: every piece of work. An entry gets a room on the home page, a page at `/work/<slug>`, a place in the list and a link preview. Smaller open-source projects (`smallWorks`) link straight to their code.
+- `content/works.ts`: every piece of work. An entry gets a page at `/work/<slug>`, a row in the list and a link preview. Its place in the 3D world is in `components/world/`.
 - `content/demos.ts`: the steps, captions and timing of each demo. The drawings are in `components/demos/`.
-- `content/site.ts`: name, intro, contact links, the last room and interface labels.
+- `content/site.ts`: name, intro, contact links, the wording of the controls and interface labels.
 
 ## Theme
 

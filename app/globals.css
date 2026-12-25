@@ -7,8 +7,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-raised: var(--raised);
-  --font-sans: var(--font-schibsted);
+  --font-sans: var(--font-gabarito);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -32,7 +31,7 @@
 }
 
 @theme {
-  /* Rooms: a ground and its ink. Mirrored in lib/colors.ts for link previews. */
+  /* Places: a ground and its ink. Mirrored in lib/colors.ts for link previews. */
   --color-mint: #56dfc4;
   --color-mint-ink: #062b25;
   --color-coral: #f0946f;
@@ -47,47 +46,59 @@
   --color-rose-ink: #3a0619;
   --color-sky: #8fd0ff;
   --color-sky-ink: #04263f;
-  --color-sand: #e3dccf;
+  --color-sand: #ffe3a8;
   --color-sand-ink: #241c10;
+  --color-red: #ff8878;
+  --color-red-ink: #360700;
+  /* The two house colours that stay the same at any hour */
+  --color-ink: #1c1540;
+  --color-paper: #ffffff;
 
   /* Display type: the only sizes outside Tailwind's scale */
-  --text-name: clamp(3.4rem, 8.4vw, 7.5rem);
-  --text-name--line-height: 0.86;
+  --text-name: clamp(3.6rem, 8.2vw, 9.5rem);
+  --text-name--line-height: 0.82;
   --text-name--letter-spacing: -0.045em;
   --text-name--font-weight: 900;
-  --text-title: clamp(2.1rem, 3.7vw, 4rem);
+  --text-title: clamp(2.3rem, 3.3vw, 3.6rem);
   --text-title--line-height: 0.98;
   --text-title--letter-spacing: -0.03em;
   --text-title--font-weight: 900;
-  --text-room: clamp(2.1rem, 3.2vw, 3.4rem);
-  --text-room--line-height: 0.95;
-  --text-room--letter-spacing: -0.03em;
-  --text-room--font-weight: 900;
 
   --ease-out-strong: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
+/* The page takes the colour of the sky over Essen. components/world/stage.tsx sets data-sky. */
 :root {
-  --radius: 0.625rem;
-  --background: #32104a;
-  --foreground: #fff4fb;
-  --raised: #48205f;
-  --card: #48205f;
-  --card-foreground: #fff4fb;
-  --popover: #48205f;
-  --popover-foreground: #fff4fb;
-  --primary: #fff4fb;
-  --primary-foreground: #32104a;
-  --secondary: #48205f;
-  --secondary-foreground: #fff4fb;
-  --muted: #48205f;
-  --muted-foreground: #dcc3ec;
-  --accent: #48205f;
-  --accent-foreground: #fff4fb;
-  --destructive: #ff8a75;
-  --border: rgb(255 244 251 / 0.22);
-  --input: rgb(255 244 251 / 0.3);
-  --ring: #fff4fb;
+  --radius: 0.75rem;
+  --background: #8fd3ff;
+  --foreground: #1c1540;
+  --primary: #1c1540;
+  --primary-foreground: #ffffff;
+}
+:root[data-sky="dusk"] {
+  --background: #ff9f80;
+}
+:root[data-sky="night"] {
+  --background: #1d2160;
+  --foreground: #ffffff;
+  --primary: #ffffff;
+  --primary-foreground: #1c1540;
+}
+:root {
+  --card: var(--background);
+  --card-foreground: var(--foreground);
+  --popover: var(--background);
+  --popover-foreground: var(--foreground);
+  --secondary: var(--background);
+  --secondary-foreground: var(--foreground);
+  --muted: var(--background);
+  --muted-foreground: var(--foreground);
+  --accent: var(--background);
+  --accent-foreground: var(--foreground);
+  --destructive: #d92d20;
+  --border: color-mix(in oklab, var(--foreground) 25%, transparent);
+  --input: var(--border);
+  --ring: var(--foreground);
 }
 
 @layer base {
@@ -96,7 +107,6 @@
   }
   html {
     @apply bg-background font-sans;
-    color-scheme: dark;
   }
   body {
     @apply bg-background text-foreground;
@@ -118,33 +128,5 @@
   }
   button:not(:disabled) {
     cursor: pointer;
-  }
-}
-
-/* Opening a room: the room on the home page and its page share a name, so the browser grows one into the
-   other while the rest shrink into the list. Text is cropped, not stretched, on the way. */
-::view-transition {
-  pointer-events: none;
-}
-::view-transition-group(.room) {
-  overflow: clip;
-  border-radius: var(--radius);
-  animation-duration: 450ms;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-}
-::view-transition-old(.room),
-::view-transition-new(.room) {
-  width: 100%;
-  height: 100%;
-  object-fit: none;
-  object-position: left top;
-  animation-duration: 250ms;
-}
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
   }
 }

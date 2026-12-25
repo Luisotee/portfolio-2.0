@@ -22,7 +22,7 @@ Tasks describe goals, not specs. Pick the approach you think is best, within the
 
 - [ ] 🙋 One concrete detail each for Tapnote and Akdo on what was hard, for example how Tapnote's answers stay grounded or how Akdo keeps clients apart.
 - [ ] 🙋 Outcome figures as they appear, such as TourLore sign-ups. They go on the résumé first.
-- [ ] ⏸ **Later.** **Case studies.** A room can grow into one: the problem, key decisions and the alternatives rejected, what went wrong, results. For Curupira and OCA IÊ, evals and cost per conversation need instrumentation in the bots first, and Terra Krya has to agree.
+- [ ] ⏸ **Later.** **Case studies.** A project page can grow into one: the problem, key decisions and the alternatives rejected, what went wrong, results. For Curupira and OCA IÊ, evals and cost per conversation need instrumentation in the bots first, and Terra Krya has to agree.
 - [ ] ⏸ **Later.** **A bot people can try.** Its own instance with demo data, never the production bots. On hold: Luis plans a bot that chats about his résumé.
 - [ ] ⏸ **Later.** **Writing.** 3 to 5 short notes on real problems. 🙋 Luis writes or approves them.
 - [ ] ⏸ **Later.** **Testimonials.** One or two named quotes with role, company and permission. 🙋 Luis collects them.

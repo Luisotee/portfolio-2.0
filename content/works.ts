@@ -1,9 +1,9 @@
-import type { SmallWork, Work } from "./types"
+import type { Work } from "./types"
 
 /**
- * Every room on the home page, in order: own products first, then companies, newest first.
- * Add an entry here and it gets a room, a page at /work/<slug>, a place in the list and a link preview.
- * Give it a demo in content/demos.ts and a scene in components/demos, or leave both out.
+ * Every piece of work, own products first, then companies, newest first.
+ * An entry gets a page at /work/<slug>, a row in the list and a link preview. Give it a spot in
+ * components/world/map.ts and a drawing in world.tsx, and optionally a demo in content/demos.ts.
  * Figures must be on the résumé (content/claims.test.ts).
  */
 export const works: Work[] = [
@@ -15,6 +15,7 @@ export const works: Work[] = [
     role: "Creator",
     where: "Open source",
     when: "2026 to now",
+    short: "a team of AI coders",
     head: "I made a team of AI coding agents that check each other’s work",
     what: "Runs a team of AI coding agents: one splits the job, others build it, another company’s model reviews it.",
     did: [
@@ -42,6 +43,7 @@ export const works: Work[] = [
     role: "Creator and only developer",
     where: "Before launch",
     when: "2026 to now",
+    short: "AI tour guide",
     head: "I’m building a tour guide that plans your walk and tells its stories",
     what: "A tour guide in your pocket: say what you like, and it plans a walk through real places and tells their stories.",
     did: [
@@ -64,6 +66,38 @@ export const works: Work[] = [
     link: { href: "https://tourlore.co", label: "Visit tourlore.co" },
   },
   {
+    slug: "open-source",
+    name: "Open source",
+    kind: "own",
+    color: "sand",
+    role: "Author and contributor",
+    where: "On GitHub",
+    when: "2024 to now",
+    short: "three to take home",
+    head: "I give away the parts other people can use",
+    what: "Three smaller projects, all public. agent-mesh is open source too, and has a place of its own.",
+    did: [],
+    result: "",
+    tools: [],
+    parts: [
+    {
+      name: "AI Agent Boilerplate",
+      text: "The base of both Terra Krya agents: memory, document search with sources, and voice. I am its only author.",
+      href: "https://github.com/Luisotee/ai-boilerplate",
+    },
+    {
+      name: "Google Routes for LangChain.js",
+      text: "Directions and travel times for AI agents, reviewed and merged by LangChain’s maintainers in May 2024.",
+      href: "https://github.com/langchain-ai/langchainjs/pull/5329",
+    },
+    {
+      name: "WhatsApp Chatbot Assistant",
+      text: "An assistant in WhatsApp that works with the model you choose. I led its development; it is archived now.",
+      href: "https://github.com/WAppAI/assistant",
+    },
+    ],
+  },
+  {
     slug: "terra-krya",
     name: "Terra Krya",
     kind: "company",
@@ -71,6 +105,7 @@ export const works: Work[] = [
     role: "AI engineer, freelance",
     where: "Brazil",
     when: "Jul 2026 to now",
+    short: "fire alerts by voice",
     head: "I built WhatsApp agents that let fire brigades report by voice",
     what: "Works with volunteer fire brigades and Brazil-nut producers, who already organise everything on WhatsApp.",
     did: [
@@ -101,6 +136,7 @@ export const works: Work[] = [
     role: "Full-stack developer, contract",
     where: "Poland",
     when: "Feb to Jun 2026",
+    short: "AI study app",
     head: "I built a study app’s whole web version alone, AI tutor included",
     what: "A study app: upload a lecture and get notes, flashcards, quizzes and an AI tutor that knows your material.",
     did: [
@@ -127,6 +163,7 @@ export const works: Work[] = [
     role: "Full-stack developer, team of five",
     where: "Germany",
     when: "Jul 2025 to Jan 2026",
+    short: "factory safety training",
     head: "I built the tools that turn factory safety procedures into training",
     what: "Turns a factory’s safety procedures into training for the people on the line.",
     did: [
@@ -152,6 +189,7 @@ export const works: Work[] = [
     role: "Full-stack developer and automation lead, contract",
     where: "Italy",
     when: "Nov 2024 to Jul 2025",
+    short: "office on autopilot",
     head: "I replaced a pile of office tools with one system that does the routine work",
     what: "A company whose team worked across a pile of separate third-party tools.",
     did: [
@@ -176,6 +214,7 @@ export const works: Work[] = [
     role: "AI engineer, contract",
     where: "USA",
     when: "Apr to Nov 2024",
+    short: "agents for the rainforest",
     head: "I led a team of seven building chat agents for the Amazon rainforest",
     what: "Makes tools for communities that map and protect their own land.",
     did: [
@@ -192,10 +231,11 @@ export const works: Work[] = [
     slug: "huawei",
     name: "Huawei",
     kind: "company",
-    color: "sand",
+    color: "red",
     role: "Intern",
     where: "Brazil",
     when: "2023",
+    short: "5G rollout",
     head: "I automated the paperwork of a 5G rollout",
     what: "Was rolling out 5G with Claro, one of Brazil’s largest carriers.",
     did: [
@@ -207,24 +247,5 @@ export const works: Work[] = [
       { name: "Python", use: "collects the portal’s data" },
       { name: "React", use: "the screen to browse it" },
     ],
-  },
-]
-
-/** Own projects without a room. They link straight to the code. */
-export const smallWorks: SmallWork[] = [
-  {
-    name: "AI Agent Boilerplate",
-    text: "The base of both Terra Krya agents: memory, document search with sources, and voice. I am its only author.",
-    href: "https://github.com/Luisotee/ai-boilerplate",
-  },
-  {
-    name: "Google Routes for LangChain.js",
-    text: "Directions and travel times for AI agents, reviewed and merged by LangChain’s maintainers in May 2024.",
-    href: "https://github.com/langchain-ai/langchainjs/pull/5329",
-  },
-  {
-    name: "WhatsApp Chatbot Assistant",
-    text: "An assistant in WhatsApp that works with the model you choose. I led its development; it is archived now.",
-    href: "https://github.com/WAppAI/assistant",
   },
 ]
