@@ -35,7 +35,7 @@ export function UnderdogsScene({ moment: b }: SceneProps) {
             )
           })}
         </ol>
-        <Show when={b > 4} className="mt-3 rounded-lg bg-[#ffe0ea] px-3 py-2 font-bold">Done in seconds. Nobody had to do anything.</Show>
+        <Show when={b > 4} className="mt-3 hidden rounded-lg bg-[#ffe0ea] px-3 py-2 font-bold @xl:block">Done in seconds. Nobody had to do anything.</Show>
       </div>
       <div className="flex flex-1 flex-col justify-end gap-2 rounded-xl bg-[#3a0619] p-4 text-white @xl:p-6">
         <b>Ask the company</b>

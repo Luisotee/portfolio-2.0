@@ -83,7 +83,7 @@ export function Stage() {
             onPointerEnter={() => set({ over: w.slug })}
             onPointerLeave={() => set({ over: null })}
             aria-current={w.slug === current ? "page" : undefined}
-            className={cn("absolute top-0 left-0 flex flex-col items-center", w.slug === current && "pointer-events-none opacity-0")}
+            className={cn("absolute top-0 left-0 flex flex-col items-center before:absolute before:-inset-x-1 before:-top-2.5 before:h-11 lg:before:hidden", w.slug === current && "pointer-events-none opacity-0")}
           >
             <span className={cn("rounded-lg px-2 py-1 text-center text-xs leading-tight font-extrabold whitespace-nowrap transition-transform duration-200 ease-out-strong sm:text-sm lg:px-3 lg:py-1.5 lg:text-base", over === w.slug && "-translate-y-1 scale-112", placeClass[w.color])}>
               {w.name}

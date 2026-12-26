@@ -80,7 +80,12 @@ export function FireChat() {
         </div>
         <div aria-live="polite" className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto p-3">
           <div key={id} className="flex flex-col gap-2">
-            {chat.opening && <Bubble from={theirs}><b className="block text-[#06715d]">{chat.opening.from}</b>{chat.opening.text}</Bubble>}
+            {chat.opening.map((o) => (
+              <Bubble key={o.text} from={theirs}>
+                {o.from && <b className="block text-[#06715d]">{o.from}</b>}
+                <span className="whitespace-pre-line">{o.text}</span>
+              </Bubble>
+            ))}
             {chat.steps.slice(0, step).map((s, i) => (
               <Fragment key={s.say}>
                 <Bubble from={mine}>
