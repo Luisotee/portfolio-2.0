@@ -79,7 +79,7 @@ export function FireChat() {
           <span className="leading-tight"><b className="block">{chat.title}</b>{chat.members}</span>
         </div>
         <div aria-live="polite" className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto p-3">
-          <div key={id} className="flex min-h-full flex-col gap-2">
+          <div key={id} className="flex min-h-full shrink-0 flex-col gap-2">
             <p className="mb-auto self-center rounded-lg bg-white px-3 py-1 text-base">{chatCopy.today}</p>
             {chat.opening.map((o) => (
               <Bubble key={o.text} from={theirs}>
