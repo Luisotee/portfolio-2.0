@@ -73,13 +73,14 @@ export function FireChat() {
           </button>
         ))}
       </div>
-      <div className="flex h-[26rem] flex-col overflow-clip rounded-2xl bg-[#efeae2] text-[1.0625rem] leading-snug text-[#111b21]">
+      <div className="flex h-[23.5rem] flex-col overflow-clip rounded-2xl bg-[#efeae2] text-[1.0625rem] leading-snug text-[#111b21]">
         <div className="flex items-center gap-3 bg-[#008069] px-4 py-3 text-white">
           <span className="grid size-10 place-items-center rounded-full bg-white/25">{chat.group ? <Users className="size-5" /> : <Nut className="size-5" />}</span>
           <span className="leading-tight"><b className="block">{chat.title}</b>{chat.members}</span>
         </div>
         <div aria-live="polite" className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto p-3">
-          <div key={id} className="flex flex-col gap-2">
+          <div key={id} className="flex min-h-full flex-col gap-2">
+            <p className="mb-auto self-center rounded-lg bg-white px-3 py-1 text-base">{chatCopy.today}</p>
             {chat.opening.map((o) => (
               <Bubble key={o.text} from={theirs}>
                 {o.from && <b className="block text-[#06715d]">{o.from}</b>}

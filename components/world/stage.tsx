@@ -1,6 +1,6 @@
 "use client"
 
-import { Flower2, Leaf, Moon, Snowflake, Sun, Sunset, TreePalm } from "lucide-react"
+import { Flower2, Leaf, Moon, Pause, Play, Snowflake, Sun, Sunset, TreePalm } from "lucide-react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -48,7 +48,9 @@ export function Stage() {
   const path = usePathname()
   const router = useRouter()
   const current = orderedWorks.find((w) => path === workPath(w.slug))?.slug
-  const still = useStill()
+  const calm = useStill()
+  const [paused, setPaused] = useState(false)
+  const still = calm || paused
   const clock = useClock()
   const now = useSeason()
   const season = useWorld((s) => s.season) ?? now
@@ -107,6 +109,14 @@ export function Stage() {
               <Icon className="size-5" />
             </button>
           ))}
+          {!calm && (
+            <>
+              <span className="mx-1 h-6 w-px bg-paper/30" />
+              <button type="button" onClick={() => setPaused(!paused)} aria-label={paused ? world.play : world.pause} title={paused ? world.play : world.pause} className="grid size-10 place-items-center rounded-lg hover:bg-paper/20">
+                {paused ? <Play className="size-5" /> : <Pause className="size-5" />}
+              </button>
+            </>
+          )}
         </div>
       )}
     </div>
