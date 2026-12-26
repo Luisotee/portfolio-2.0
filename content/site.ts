@@ -74,7 +74,8 @@ export type AgentChat = {
   title: string
   members: string
   group: boolean
-  opening?: { from: string; text: string }
+  /** What is already in the chat. Without a name, the agent said it. */
+  opening: { from?: string; text: string }[]
   steps: ChatStep[]
   /** Said by a person in the group once the fire is out. */
   after?: { from: string; text: string }
@@ -88,7 +89,10 @@ export const chats: AgentChat[] = [
     title: "Fire brigade",
     members: "Curupira and 14 others",
     group: true,
-    opening: { from: "Ana", text: "I smell smoke near the river. Can anyone see it?" },
+    opening: [
+      { from: "Ana", text: "I smell smoke near the river. Can anyone see it?" },
+      { from: "João", text: "Not from the village. Who is closer?" },
+    ],
     steps: [
       { press: "Report it by voice", kind: "voice", say: "“@Curupira, there’s fire in the dry grass by the river.”", reply: "Where is it? Send me the location here in the chat." },
       { press: "Send the location", kind: "place", say: "Dry field by the river", reply: "Nothing is registered yet.\nType: alert\nPlace: the point you sent\nDescription: fire in dry grass by the river\nShall I register it?" },
@@ -104,6 +108,7 @@ export const chats: AgentChat[] = [
     title: "Castanha",
     members: "Prices for Brazil nuts",
     group: false,
+    opening: [{ text: "Good morning. Last week nuts sold for about R$ 11 a kilo in your region.\nSold some? Tell me how much, and at what price." }],
     steps: [
       { say: "I sold 50 kg at R$ 12", reply: "Is R$ 12 the price of each kilo, or of the whole sale?" },
       { say: "Each kilo", reply: "Nothing is registered yet.\nSale: 50 kg of Brazil nuts\nPrice: R$ 12 a kilo\nShall I register it?" },
@@ -137,6 +142,13 @@ export const contact = {
 }
 
 /** Interface copy that isn't tied to a single entry. */
+/** The page for an address that does not exist. */
+export const missing = {
+  title: "Nothing is built here",
+  text: "This address is not on the map. It may have moved, or have a typo in it.",
+  back: "Go to the world",
+}
+
 export const labels = {
   skipToContent: "Skip to content",
   contact: "Contact",

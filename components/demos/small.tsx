@@ -35,7 +35,15 @@ export function HuaweiScene({ moment: b }: SceneProps) {
       <p className="text-[1.35em] leading-tight font-bold">5G sites, collected from the portal</p>
       <div className="mt-2 h-1.5 overflow-hidden rounded bg-[#241c10]/12"><motion.div className="size-full origin-left bg-[#d0202c]" initial={false} animate={{ scaleX: b / 5 }} transition={{ duration: 0.4 }} /></div>
       <div className="mt-3 flex flex-1 flex-col justify-evenly">
-        {rows.map(([id, s, d], i) => <Show key={id} when={b > i} from={0} className="grid grid-cols-[1fr_1.6fr_auto] gap-3 border-t border-[#241c10]/15 py-2.5"><b>{id}</b><span>{s}</span><span>{d}</span></Show>)}
+        {rows.map(([id, s, d], i) => (
+          <div key={id} className="grid border-t border-[#241c10]/15 py-2.5 *:[grid-area:1/1]">
+            <motion.span aria-hidden className="flex items-center gap-6" initial={false} animate={{ opacity: b > i ? 0 : 1 }} transition={{ duration: 0.15 }}>
+              <span className="h-3 w-1/5 rounded-full bg-[#241c10]/10" />
+              <span className="h-3 w-2/5 rounded-full bg-[#241c10]/10" />
+            </motion.span>
+            <Show when={b > i} from={0} className="grid grid-cols-[1fr_1.6fr_auto] gap-3"><b>{id}</b><span>{s}</span><span>{d}</span></Show>
+          </div>
+        ))}
       </div>
     </div>
   )
