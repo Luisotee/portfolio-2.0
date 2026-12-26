@@ -12,6 +12,8 @@ type WorldState = {
   hour: number | null
   /** The season the town has; null follows the calendar in Essen. */
   season: Season | null
+  /** The visitor stopped the movement. */
+  paused: boolean
   /** How far a pinch has pulled the camera back, 0 to 1. */
   pull: number
   /** The place under the pointer, in the scene or on its name. */
@@ -24,6 +26,7 @@ export const useWorld = create<WorldState>((set) => ({
   nuts: false,
   hour: null,
   season: null,
+  paused: false,
   pull: 0,
   over: null,
   set: (part) => set(part),
