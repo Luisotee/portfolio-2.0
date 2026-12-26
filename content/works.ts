@@ -113,7 +113,7 @@ export const works: Work[] = [
       "Nothing is filed until a person says yes.",
       "Built the dashboard that shows whether the agents are healthy.",
     ],
-    result: "Both run in production, in 15 groups. Field reports reach the fire map straight from the chat.",
+    result: "Both run in production, in 15 chat groups. Field reports reach the fire map straight from the chat.",
     tools: [
       { name: "Python", use: "the agent" },
       { name: "Pydantic AI", use: "gives the agent its tools" },

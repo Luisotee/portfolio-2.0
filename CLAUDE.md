@@ -34,7 +34,8 @@ Vercel deploys `main` automatically. The canonical domain is `www.luisotee.com`;
 
 **The idea is one small living world.** Each piece of work is a place in a 3D scene: a workshop, an old town, a factory. The scene (`components/world/stage.tsx`) sits in the shared layout `app/(world)/layout.tsx`, so opening `/work/<slug>` flies the camera there and never replaces the world.
 
-- `stage.tsx` is what loads first: the names (real links), the clock and the sky. It loads `world.tsx`, which holds everything that needs three.js, after the text is on screen. Never import three.js from a file that `stage.tsx` imports directly.
+- `stage.tsx` is what loads first: the names (real links), and the scene behind them. It loads `world.tsx`, which holds everything that needs three.js, after the text is on screen. Never import three.js from a file that `stage.tsx` imports directly.
+- `scene.ts` works out the hour, the season and whether the world moves. `controls.tsx` is the bar that changes them; it comes after the page in the layout, so the keyboard reaches the page's links first.
 - `map.ts` says where each place stands. `places-own.tsx` and `places-company.tsx` draw them, and `land.tsx` the ground, houses, trees and traffic. All of it is modelled in code with `kit.tsx`: `Many` for still things (one draw call per shape), `Part` for things that move.
 - What moves in a place shows what the work does. No decoration for its own sake.
 - The river is a border: west of it is Brazil's rainforest, the same all year. East of it is a town with Essen's season (`Season` in `land.tsx`) and two of its landmarks, the city hall (Underdogs) and Zollverein (Akdo.ai).
@@ -81,7 +82,7 @@ Vercel deploys `main` automatically. The canonical domain is `www.luisotee.com`;
 ## Motion rules
 
 - **Animate only transform and opacity.** Generated shadcn components had `transition-all`/`transition` swapped for `transition-transform` or `transition-[transform,opacity]`, so hover color changes are instant. Re-apply that change to any new shadcn component.
-- **Reduced motion:** the world stands still and the camera jumps instead of flying (`still` in `stage.tsx`). `MotionProvider` sets `MotionConfig reducedMotion="user"` for the demos.
+- **Reduced motion:** the world stands still and the camera jumps instead of flying (`still` in `scene.ts`, which the pause button also sets). `MotionProvider` sets `MotionConfig reducedMotion="user"` for the demos.
 - **No entrance animations on scroll.** The world builds itself once on opening; after that, motion answers an action or shows what the work does.
 
 ## Base UI / shadcn notes
