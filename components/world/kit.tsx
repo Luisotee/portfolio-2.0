@@ -54,17 +54,33 @@ export function Part({ shape = "box", at = [0, 0, 0], size = [1, 1, 1], color, g
   )
 }
 
-/** A straight bar between two points. */
-export function Beam({ from, to, color }: { from: Vec; to: Vec; color: string }) {
-  const { at, size, quaternion } = useMemo(() => {
-    const a = new THREE.Vector3(...from)
-    const way = new THREE.Vector3(...to).sub(a)
-    return { at: a, size: way.length(), quaternion: new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), way.clone().normalize()) }
-  }, [from, to])
+export type Bar = { from: Vec; to: Vec; color: string }
+/** Straight bars between points, in a single draw call. */
+export function Bars({ items, thick = 0.2 }: { items: Bar[]; thick?: number }) {
+  const ref = useRef<THREE.InstancedMesh>(null)
+  useLayoutEffect(() => {
+    const mesh = ref.current
+    if (!mesh) return
+    const o = new THREE.Object3D()
+    const c = new THREE.Color()
+    const up = new THREE.Vector3(0, 1, 0)
+    items.forEach((b, i) => {
+      o.position.set(...b.from)
+      const way = new THREE.Vector3(...b.to).sub(o.position)
+      o.scale.set(thick, way.length(), thick)
+      o.quaternion.setFromUnitVectors(up, way.normalize())
+      o.updateMatrix()
+      mesh.setMatrixAt(i, o.matrix)
+      mesh.setColorAt(i, c.set(b.color))
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }, [items, thick])
   return (
-    <mesh geometry={box} position={at} quaternion={quaternion} scale={[0.2, size, 0.2]} castShadow>
-      <meshStandardMaterial color={color} flatShading />
-    </mesh>
+    <instancedMesh ref={ref} args={[box, undefined, items.length]} castShadow receiveShadow>
+      <meshStandardMaterial roughness={0.9} flatShading />
+    </instancedMesh>
   )
 }
 

@@ -4,64 +4,118 @@ import { useFrame } from "@react-three/fiber"
 import { useRef } from "react"
 import * as THREE from "three"
 
-import { Beam, box, Many, Part, Person, type Item, type Vec } from "./kit"
+import { Bars, box, dice, Many, Part, Person, type Bar, type Item, type Vec } from "./kit"
 import { useWorld } from "./store"
 
-/** Terra Krya: a fire in the forest, and the brigade that hears about it. */
+/** The field of dry grass, and the part of it that has burnt, as ellipses: centre and half sizes. */
+const field = { x: -1.6, z: -0.4, w: 6.8, d: 5 }
+const burnt = { x: -3.6, z: -2.2, w: 3.9, d: 2.2 }
+const inside = (e: typeof field, x: number, z: number) => ((x - e.x) / e.w) ** 2 + ((z - e.z) / e.d) ** 2 < 1
+const grass: Item[] = (() => {
+  const r = dice(23)
+  return Array.from({ length: 330 }, () => [field.x + (r() * 2 - 1) * field.w, field.z + (r() * 2 - 1) * field.d, r()])
+    .filter(([x, z]) => inside(field, x, z) && !inside(burnt, x, z))
+    .map(([x, z, k]): Item => ({ at: [x, 0.05, z], size: [0.34, 0.35 + k * 0.4, 0.34], color: ["#e3b94c", "#d2a23c", "#edcb6a"][Math.floor(k * 3)] }))
+})()
+const field3d: Item[] = [
+  { at: [field.x, 0.01, field.z], size: [field.w * 2, 0.05, field.d * 2], color: "#dcbc62" },
+  { at: [burnt.x, 0.03, burnt.z], size: [burnt.w * 2, 0.06, burnt.d * 2], color: "#3b3036" },
+]
+/** The fire is a line along the front of what has burnt. */
+const line = Array.from({ length: 13 }, (_, i) => {
+  const a = -0.25 + (i / 12) * (Math.PI + 0.1)
+  return { x: burnt.x + Math.cos(a) * burnt.w, z: burnt.z + Math.sin(a) * burnt.d, out: i / 12 }
+})
+/** Volunteers fight it on foot, side by side: beaters and backpack pumps, and one blower. */
+const crew = (["beater", "pump", "beater", "blower", "pump", "beater"] as const).map((tool, i) => {
+  const a = 0.15 + (i / 5) * (Math.PI - 0.5)
+  return { tool, from: [-0.4 + (i % 3) * 1.3, 1.5 + Math.floor(i / 3) * 1.2], to: [burnt.x + Math.cos(a) * (burnt.w + 1), burnt.z + Math.sin(a) * (burnt.d + 1)] }
+})
+const pickup: Item[] = [
+  { at: [0, 0.25, 0], size: [2.3, 0.4, 1], color: "#ffffff" },
+  { at: [-0.25, 0.65, 0], size: [0.9, 0.45, 0.92], color: "#d7e6f2" },
+  { at: [0.7, 0.65, 0], size: [0.8, 0.22, 0.8], color: "#2f7fd0" },
+  ...[-0.7, 0.7].flatMap((x) => [-0.45, 0.45].map((z): Item => ({ at: [x, 0, z], size: [0.45, 0.42, 0.16], color: "#2a2438" }))),
+]
+const sacks: Item[] = [[0, 0, 0], [0.75, 0, 0.1], [0.35, 0, 0.7], [0.36, 0.55, 0.25]].map(([x, y, z]): Item => ({ at: [x, y, z], size: [0.7, 0.6, 0.62], color: "#c98f55" }))
+
+/** Terra Krya: a grass fire at the edge of the forest, the brigade that puts it out, and the nut harvest by the river. */
 export function Forest() {
-  const flames = useRef<THREE.Group>(null)
+  const flames = useRef<(THREE.Mesh | null)[]>([])
+  const light = useRef<THREE.PointLight>(null)
   const smoke = useRef<(THREE.Mesh | null)[]>([])
-  const truck = useRef<THREE.Group>(null)
+  const people = useRef<(THREE.Group | null)[]>([])
+  const tools = useRef<(THREE.Group | null)[]>([])
   const pin = useRef<THREE.Group>(null)
-  const size = useRef(1)
+  const harvest = useRef<THREE.Group>(null)
   const way = useRef(0)
   useFrame(({ clock }, delta) => {
-    const dt = Math.min(delta, 0.05)
+    const dt = Math.min(delta, 0.3)
     const t = clock.elapsedTime
-    const { fire, set } = useWorld.getState()
-    const want = fire === 4 ? 0 : 1
-    size.current += (want - size.current) * dt * 1.6
-    if (flames.current) {
-      flames.current.scale.setScalar(Math.max(0.001, size.current) * 1.6)
-      flames.current.children.forEach((f, i) => f.scale.setY(1.1 + Math.sin(t * 9 + i * 2) * 0.35 + (i === 1 ? 0.8 : 0)))
-    }
+    const { fire, nuts, set } = useWorld.getState()
+    // The first half of the way is the walk, and in the second the line goes out from one end to the other.
+    way.current = THREE.MathUtils.clamp(way.current + (fire === 3 ? dt / 7 : fire === 4 ? 0 : -dt / 2), 0, 1)
+    if (fire === 3 && way.current === 1) set({ fire: 4 })
+    const walk = THREE.MathUtils.clamp(way.current / 0.45, 0, 1)
+    const done = THREE.MathUtils.clamp((way.current - 0.45) / 0.5, 0, 1)
+    flames.current.forEach((f, i) => {
+      if (!f) return
+      const left = THREE.MathUtils.clamp(1 - (done * 1.3 - line[i].out) / 0.3, 0.001, 1)
+      f.scale.set(0.95 * left, (1.25 + Math.sin(t * 9 + i * 2) * 0.35) * left, 0.95 * left)
+    })
+    if (light.current) light.current.intensity = 34 * (1 - done)
     smoke.current.forEach((s, i) => {
       if (!s) return
       const u = (t * 0.22 + i / 5) % 1
-      s.position.set(-4.4 + u * 1.8, 1.5 + u * 6, -3.4)
-      s.scale.setScalar((0.5 + u * 1.8) * Math.max(0.001, size.current) * (1 - u * 0.5))
+      s.position.set(burnt.x + (i - 2) * 1.1 + u * 1.8, 1 + u * 6, burnt.z)
+      s.scale.setScalar((0.5 + u * 1.5) * Math.max(0.001, 1 - done) * (1 - u * 0.5))
     })
-    way.current = THREE.MathUtils.clamp(way.current + (fire === 3 ? dt / 3.2 : fire === 4 ? 0 : -dt / 2), 0, 1)
-    if (fire === 3 && way.current === 1) set({ fire: 4 })
-    const e = THREE.MathUtils.smoothstep(way.current, 0, 1)
-    truck.current?.position.set(2.4 - e * 4.6, 0, 1.8 - e * 3.4)
+    crew.forEach((c, i) => {
+      const p = people.current[i]
+      if (!p) return
+      const e = THREE.MathUtils.smoothstep(walk, i * 0.05, 0.75 + i * 0.05)
+      const moving = e > 0 && e < 1
+      p.position.set(THREE.MathUtils.lerp(c.from[0], c.to[0], e), moving ? Math.abs(Math.sin(t * 9 + i)) * 0.12 : 0, THREE.MathUtils.lerp(c.from[1], c.to[1], e))
+      p.rotation.y = Math.atan2(burnt.x - p.position.x, burnt.z - p.position.z)
+      const tool = tools.current[i]
+      const busy = e === 1 && done < 1
+      if (tool) tool.rotation.x = c.tool === "beater" ? (busy ? 0.5 + Math.sin(t * 7 + i) * 0.7 : -0.2) : busy ? Math.sin(t * 3 + i) * 0.12 : 0
+    })
     if (pin.current) {
-      const on = fire > 2 ? 1 : 0
-      pin.current.scale.setScalar(THREE.MathUtils.lerp(pin.current.scale.x, on, 0.14))
-      pin.current.position.y = 3.4 + Math.sin(t * 3) * 0.15
+      pin.current.scale.setScalar(THREE.MathUtils.lerp(pin.current.scale.x, fire > 1 && fire < 4 ? 1 : 0, 0.14))
+      pin.current.position.y = 3.2 + Math.sin(t * 3) * 0.15
     }
+    harvest.current?.scale.setScalar(THREE.MathUtils.lerp(harvest.current.scale.x, nuts ? 1.25 : 0, 0.14))
   })
   return (
     <>
-      <Part shape="tube" at={[1, 0.02, 2]} size={[7, 0.06, 7]} color="#d9c98a" castShadow={false} />
-      <group ref={flames} position={[-4.4, 0, -3.4]}>
-        <Part shape="cone" at={[-0.8, 0, 0.3]} size={[1, 1.4, 1]} color="#ff8a2b" glow={0.9} />
-        <Part shape="cone" size={[1.5, 1.8, 1.5]} color="#ff4d2e" glow={0.9} />
-        <Part shape="cone" at={[0.8, 0, 0.2]} size={[1.1, 1.3, 1.1]} color="#ffc629" glow={0.9} />
-        <pointLight position={[0, 2, 0]} color="#ff7a2b" intensity={30} distance={14} />
-      </group>
+      <Many shape="tube" items={field3d} />
+      <Many shape="cone" items={grass} />
+      {line.map((f, i) => (
+        <Part key={i} ref={(m: THREE.Mesh | null) => { flames.current[i] = m }} shape="cone" at={[f.x, 0.05, f.z]} color={["#ff4d2e", "#ff8a2b", "#ffc629"][i % 3]} glow={0.9} castShadow={false} />
+      ))}
+      <pointLight ref={light} position={[burnt.x, 2, burnt.z + 2]} color="#ff7a2b" distance={14} />
       {[0, 1, 2, 3, 4].map((i) => (
         <Part key={i} ref={(m: THREE.Mesh | null) => { smoke.current[i] = m }} shape="ball" color="#6f6a78" castShadow={false} />
       ))}
-      <group ref={truck}>
-        <Part size={[2, 0.9, 1]} color="#e8332b" />
-        <Part at={[-1.2, 0, 0]} size={[0.8, 1.15, 1]} color="#ffffff" />
-        <Part at={[0.2, 0.95, 0]} size={[1.7, 0.12, 0.3]} color="#ffffff" />
+      <group position={[4.6, 0, 1.6]} rotation={[0, 0.5, 0]}>
+        <Many items={pickup} />
       </group>
-      <Person color="#ffc629" at={[0.2, 0, 3.6]} />
-      <Person color="#ffc629" at={[1.4, 0, 4]} />
-      <Person color="#ffc629" at={[2.6, 0, 3.7]} />
-      <group ref={pin} position={[-4.4, 3.4, -3.4]} scale={0}>
+      {crew.map((c, i) => (
+        <group key={i} ref={(g) => { people.current[i] = g }} scale={1.35}>
+          <Person color="#ffd21f" />
+          <Part shape="tube" at={[0, 0.76, 0]} size={[0.42, 0.12, 0.42]} color="#e8332b" castShadow={false} />
+          {c.tool !== "beater" && <Part at={[0, 0.2, -0.26]} size={[0.34, 0.42, 0.2]} color={c.tool === "pump" ? "#2f7fd0" : "#ff7a2b"} castShadow={false} />}
+          <group ref={(g) => { tools.current[i] = g }} position={[0.2, 0.35, 0.1]}>
+            <Part at={[0, 0, 0.45]} size={[0.06, 0.06, 0.9]} color="#6b4a34" castShadow={false} />
+            {c.tool === "beater" && <Part at={[0, -0.01, 1]} size={[0.36, 0.05, 0.36]} color="#1f1a2b" castShadow={false} />}
+          </group>
+        </group>
+      ))}
+      <group ref={harvest} position={[3.2, 0, -1.6]} scale={0}>
+        <Many shape="ball" items={sacks} />
+      </group>
+      <group ref={pin} position={[burnt.x + 0.6, 3.2, burnt.z + burnt.d]} scale={0}>
         <Part shape="cone" at={[0, 0.9, 0]} size={[0.7, 1.2, 0.7]} rotation={[Math.PI, 0, 0]} color="#1c1540" />
         <Part shape="ball" at={[0, 0.6, 0]} size={[1.1, 1.1, 1.1]} color="#1c1540" />
       </group>
@@ -151,12 +205,12 @@ const plant: Item[] = [
   { at: [0, 0.2, 2.8], size: [11, 0.5, 0.9], color: "#0b2414" },
 ]
 /** Legs of the winding tower: straight ones on the hall, leaning ones to the ground. */
-const legs: [Vec, Vec][] = [-0.5, 0.5].flatMap((z): [Vec, Vec][] => [
+const legs: Bar[] = [-0.5, 0.5].flatMap((z): [Vec, Vec][] => [
   [[-1.6, 4, -2.6 + z], [-1.6, 8, -2.6 + z]],
   [[0.8, 4, -2.6 + z], [0.8, 8, -2.6 + z]],
   [[3.4, 2.2, -2.6 + z], [0.9, 8, -2.6 + z]],
   [[-4.2, 2.8, -2.6 + z], [-1.7, 8, -2.6 + z]],
-])
+]).map(([from, to]) => ({ from, to, color: steel }))
 const stacks: Item[] = [{ at: [6, 2.2, -3.4], size: [0.8, 4, 0.8], color: brick }]
 /** Akdo.ai: the safety rules leave the office as lessons and reach the people on the line. */
 export function Factory() {
@@ -182,9 +236,7 @@ export function Factory() {
   return (
     <>
       <Many items={plant} />
-      {legs.map(([a, b], i) => (
-        <Beam key={i} from={a} to={b} color={steel} />
-      ))}
+      <Bars items={legs} />
       {[-1, 0.2].map((x, i) => (
         <group key={x} ref={(g) => { wheels.current[i] = g }} position={[x, 8.9, -2.6]}>
           <mesh castShadow>
@@ -265,11 +317,27 @@ export function Office() {
   )
 }
 
-const hill: Item[] = [
-  { at: [0, 0, 0], size: [8, 1, 8], color: "#8fcf74" },
-  { at: [0, 0.9, 0], size: [5.4, 0.9, 5.4], color: "#a2da86" },
+const levels = 7
+/** Half the tower's width at a level; it narrows towards the top. */
+const half = (level: number) => 1.25 - level * 0.14
+const corners: [number, number][] = [[-1, -1], [1, -1], [1, 1], [-1, 1]]
+const tower: Bar[] = Array.from({ length: levels }, (_, l) => l).flatMap((l) =>
+  corners.flatMap(([x, z], i): Bar[] => {
+    const [nx, nz] = corners[(i + 1) % 4]
+    const color = l % 2 ? "#ffffff" : "#e8332b"
+    const at = (cx: number, cz: number, level: number): Vec => [cx * half(level), 0.2 + level * 1.2, cz * half(level)]
+    return [
+      { from: at(x, z, l), to: at(x, z, l + 1), color },
+      { from: at(x, z, l), to: at(nx, nz, l + 1), color },
+      { from: at(x, z, l + 1), to: at(nx, nz, l + 1), color },
+    ]
+  })
+)
+/** A slab on the ground, and the radio cabinet. */
+const base: Item[] = [
+  { at: [0, 0, 0], size: [6, 0.2, 5.4], color: "#ff8f80" },
+  { at: [2, 0.2, 1.2], size: [1, 1.1, 1.4], color: "#ffffff" },
 ]
-const mast: Item[] = Array.from({ length: 6 }, (_, i) => ({ at: [0, 1.8 + i * 1.1, 0], size: [0.9 - i * 0.12, 1.1, 0.9 - i * 0.12], color: i % 2 ? "#ffffff" : "#e8332b" }))
 /** Huawei: the 5G mast, sending. */
 export function Mast() {
   const waves = useRef<(THREE.Mesh | null)[]>([])
@@ -283,13 +351,13 @@ export function Mast() {
   })
   return (
     <>
-      <Many shape="tube" items={hill} />
-      <Many items={mast} />
+      <Many items={base} />
+      <Bars items={tower} thick={0.15} />
       {[0, 1, 2].map((i) => (
-        <Part key={i} at={[Math.cos(i * 2.1) * 0.5, 7.2, Math.sin(i * 2.1) * 0.5]} size={[0.3, 1.1, 0.2]} turn={-i * 2.1} color="#ffffff" />
+        <Part key={i} at={[Math.cos(i * 2.1) * 0.5, 8.3, Math.sin(i * 2.1) * 0.5]} size={[0.34, 1.3, 0.22]} turn={-i * 2.1} color="#ffffff" />
       ))}
       {[0, 1, 2].map((i) => (
-        <mesh key={i} ref={(m) => { waves.current[i] = m }} position={[0, 7.8, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+        <mesh key={i} ref={(m) => { waves.current[i] = m }} position={[0, 9, 0]} rotation={[-Math.PI / 2, 0, 0]}>
           <ringGeometry args={[0.93, 1, 48]} />
           <meshBasicMaterial color="#ffffff" transparent side={THREE.DoubleSide} />
         </mesh>

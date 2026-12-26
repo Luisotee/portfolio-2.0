@@ -10,5 +10,5 @@ export const places: Record<string, { at: Vec; label: number; near: number }> = 
   akdo: { at: [21, 0, -13], label: 10.4, near: 22 },
   underdogs: { at: [21, 0, 0], label: 11, near: 23 },
   "awana-digital": { at: [-22.5, 0, 11], label: 3.4, near: 22 },
-  huawei: { at: [-5.5, 0, -13.5], label: 9.6, near: 22 },
+  huawei: { at: [-5.5, 0, -13.5], label: 10.6, near: 22 },
 }

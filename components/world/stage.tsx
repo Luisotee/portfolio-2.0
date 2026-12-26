@@ -1,6 +1,6 @@
 "use client"
 
-import { Moon, Sun, Sunset } from "lucide-react"
+import { Flower2, Leaf, Moon, Snowflake, Sun, Sunset, TreePalm } from "lucide-react"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { usePathname, useRouter } from "next/navigation"
@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils"
 import { orderedWorks, workPath } from "@/lib/works"
 
 import { useWorld } from "./store"
+import { useWayOut } from "./way-out"
 import type { Sky } from "./world"
 
 /** three.js loads after the text is on screen. */
@@ -49,13 +50,16 @@ export function Stage() {
   const current = orderedWorks.find((w) => path === workPath(w.slug))?.slug
   const still = useStill()
   const clock = useClock()
-  const season = useSeason()
+  const now = useSeason()
+  const season = useWorld((s) => s.season) ?? now
   const hour = useWorld((s) => s.hour)
   const set = useWorld((s) => s.set)
   const over = useWorld((s) => s.over)
   const pins = useRef<Record<string, HTMLElement | null>>({})
   const find = useCallback((slug: string) => pins.current[slug] ?? null, [])
   const pick = useCallback((slug: string) => router.push(workPath(slug)), [router])
+  const scene = useRef<HTMLDivElement>(null)
+  const leave = useWayOut(scene, current)
   const [ready, setReady] = useState(false)
   const sky = hour !== null ? skyAt(hour) : clock ? skyAt(Number(clock.slice(0, 2))) : "day"
 
@@ -65,8 +69,8 @@ export function Stage() {
 
   return (
     <div className="fixed inset-0 z-0 h-lvh overflow-clip bg-background">
-      <div aria-hidden className={cn("size-full transition-opacity duration-500 [&_*]:touch-pan-y!", over && over !== current ? "cursor-pointer" : "lg:cursor-grab lg:active:cursor-grabbing", ready ? "opacity-100" : "opacity-0")}>
-        <World current={current} still={still} sky={sky} season={season} find={find} onPick={pick} onReady={() => setReady(true)} />
+      <div ref={scene} aria-hidden className={cn("size-full transition-opacity duration-500 [&_*]:touch-pan-y!", over && over !== current ? "cursor-pointer" : current ? "cursor-zoom-out" : "lg:cursor-grab lg:active:cursor-grabbing", ready ? "opacity-100" : "opacity-0")}>
+        <World current={current} still={still} sky={sky} season={season} find={find} onPick={pick} onLeave={leave} onReady={() => setReady(true)} />
       </div>
       <nav aria-label={labels.workList} className={cn("transition-opacity duration-500", ready ? "opacity-100" : "pointer-events-none opacity-0")}>
         {orderedWorks.map((w) => (
@@ -93,7 +97,13 @@ export function Stage() {
         <div className="absolute right-4 bottom-4 hidden items-center gap-1 rounded-xl bg-ink p-1.5 text-paper lg:flex">
           <span className="px-3 text-base font-bold tabular-nums">{world.clock(clock)}</span>
           {([["day", 12, Sun], ["dusk", 17, Sunset], ["night", 22, Moon]] as const).map(([name, h, Icon]) => (
-            <button key={name} type="button" onClick={() => set({ hour: h })} aria-label={world.sky[name]} aria-pressed={sky === name} className="grid size-10 place-items-center rounded-lg hover:bg-paper/20 aria-pressed:bg-paper aria-pressed:text-ink">
+            <button key={name} type="button" onClick={() => set({ hour: h })} aria-label={world.sky[name]} title={world.sky[name]} aria-pressed={sky === name} className="grid size-10 place-items-center rounded-lg hover:bg-paper/20 aria-pressed:bg-paper aria-pressed:text-ink">
+              <Icon className="size-5" />
+            </button>
+          ))}
+          <span className="mx-1 h-6 w-px bg-paper/30" />
+          {([["winter", Snowflake], ["spring", Flower2], ["summer", TreePalm], ["autumn", Leaf]] as const).map(([name, Icon]) => (
+            <button key={name} type="button" onClick={() => set({ season: name })} aria-label={world.season[name]} title={world.season[name]} aria-pressed={season === name} className="grid size-10 place-items-center rounded-lg hover:bg-paper/20 aria-pressed:bg-paper aria-pressed:text-ink">
               <Icon className="size-5" />
             </button>
           ))}

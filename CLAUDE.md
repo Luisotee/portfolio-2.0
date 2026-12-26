@@ -41,7 +41,9 @@ Vercel deploys `main` automatically. The canonical domain is `www.luisotee.com`;
 - `components/apps/` shows each work in use, at the top of its page: the real app where it can run, else a replay of its screens (`components/demos/`). Never invent a control panel the product doesn't have.
   - agent-mesh is its real web app, built into `public/apps/agent-mesh/` with sample data and no server. Never edit that folder: change `scripts/agent-mesh-demo/` and run its `build.sh`.
   - TourLore is the real app served by `tourlore.co/embed/app`; its real screens stand in where that can't load. Its code is private, so it never goes into this repo.
-  - Terra Krya is the brigade's WhatsApp group. What is filed there goes through `store.ts` and happens in the world.
+  - Terra Krya is its two agents' WhatsApp chats (`chats` in `site.ts`), with the steps the real agents follow: ask for the place, show a preview, wait for a yes. What is registered there goes through `store.ts` and happens in the world. Volunteers put the fire out on foot, with beaters, backpack pumps and a blower: no fire engines.
+- `way-out.ts` holds the ways back to the whole world besides the link: click open ground or sky, Escape, pinch out. Plain scrolling always reads the page.
+- The bar at the bottom right sets the hour and the season. Both follow Essen until someone presses it.
 - The page takes the colour of the sky over Essen: `data-sky` on `<html>` is `day`, `dusk` or `night`.
 - Name, role, contact links and the full list of work are normal HTML. The page must make sense if the world never loads.
 

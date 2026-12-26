@@ -44,6 +44,7 @@ export const intro = {
 export const world = {
   clock: (time: string) => `${time} in Essen`,
   sky: { day: "Make it day", dusk: "Make it sunset", night: "Make it night" },
+  season: { winter: "Make it winter", spring: "Make it spring", summer: "Make it summer", autumn: "Make it autumn" },
 }
 
 /** The apps that run inside the project pages. */
@@ -56,23 +57,65 @@ export const apps = {
   tour: { title: "The TourLore app, planning a walk in Seville" },
 }
 
-/** The brigade's group chat on Terra Krya's page. Sample content. */
-export const fire = {
-  group: "Fire brigade",
-  members: "Curupira and 14 others",
-  someone: "Ana",
-  smoke: "I smell smoke near the river. Can anyone see it?",
-  report: "Report it by voice",
-  voice: "“There’s fire in the dry grass by the river, heading for the road.”",
-  agent: "Curupira",
-  check: "Grass fire by the river, moving toward the road, at your location. Shall I file it?",
-  yes: "Yes, file it",
-  filed: "Filed. It’s on the map, and the truck is on its way.",
-  question: "How wide should a firebreak be in tall grass?",
-  answer: "At least twice the height of the grass, and wider when the wind is strong.",
-  source: "Brigade manual, page 23",
+export type ChatStep = {
+  /** What the visitor presses, when it isn't the message itself. */
+  press?: string
+  kind?: "voice" | "place"
+  say: string
+  reply: string
+  /** The document and page the answer comes from. */
+  source?: string
+}
+export type AgentChat = {
+  id: "curupira" | "castanha"
+  agent: string
+  /** Who it is for: the name of its tab. */
+  tab: string
+  title: string
+  members: string
+  group: boolean
+  opening?: { from: string; text: string }
+  steps: ChatStep[]
+  /** Said by a person in the group once the fire is out. */
+  after?: { from: string; text: string }
+}
+/** Terra Krya's two agents, with the steps they really follow and made-up content. The third step registers it. */
+export const chats: AgentChat[] = [
+  {
+    id: "curupira",
+    agent: "Curupira",
+    tab: "Fire brigades",
+    title: "Fire brigade",
+    members: "Curupira and 14 others",
+    group: true,
+    opening: { from: "Ana", text: "I smell smoke near the river. Can anyone see it?" },
+    steps: [
+      { press: "Report it by voice", kind: "voice", say: "“@Curupira, there’s fire in the dry grass by the river.”", reply: "Where is it? Send me the location here in the chat." },
+      { press: "Send the location", kind: "place", say: "Dry field by the river", reply: "Nothing is registered yet.\nType: alert\nPlace: the point you sent\nDescription: fire in dry grass by the river\nShall I register it?" },
+      { say: "Yes", reply: "Alert registered on the fire map. The area’s brigade has been told." },
+      { say: "@Curupira how wide should a firebreak be?", reply: "At least 3 metres, and wider where the grass is tall.", source: "Brigade manual, page 23" },
+    ],
+    after: { from: "Ana", text: "It’s out. Everyone is fine, we’re walking back." },
+  },
+  {
+    id: "castanha",
+    agent: "Castanha",
+    tab: "Nut producers",
+    title: "Castanha",
+    members: "Prices for Brazil nuts",
+    group: false,
+    steps: [
+      { say: "I sold 50 kg at R$ 12", reply: "Is R$ 12 the price of each kilo, or of the whole sale?" },
+      { say: "Each kilo", reply: "Nothing is registered yet.\nSale: 50 kg of Brazil nuts\nPrice: R$ 12 a kilo\nShall I register it?" },
+      { say: "Yes", reply: "Registered. It now counts in your region’s price." },
+      { say: "Which region pays better?", reply: "This week the region downriver pays R$ 13 a kilo, and yours pays R$ 12." },
+    ],
+  },
+]
+export const chatCopy = {
+  choose: "Which agent",
   again: "Start again",
-  note: "There is no app to install: the agent lives in the WhatsApp group. Rebuilt with sample content.",
+  note: "There is no app to install: people talk to the agents on WhatsApp. This is a replay in English with made-up content.",
 }
 
 export type ContactKind = "email" | "cv" | "github" | "linkedin"

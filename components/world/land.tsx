@@ -26,7 +26,7 @@ const seasons: Record<Season, { ground: string; road: string; trees: string[]; r
  * The ground, river, roads, and the ordinary houses and trees between the places. The river is a border: west of it
  * is Brazil's rainforest, the same all year; east of it is a town that has the season Essen has now.
  */
-export function Land({ night, season, still }: { night: boolean; season: Season; still: boolean }) {
+export function Land({ night, season, still, onLeave }: { night: boolean; season: Season; still: boolean; onLeave: () => void }) {
   const look = seasons[season]
   const { forest, trunks, trees, snow, houses, roofs, windows } = useMemo(() => {
     const look = seasons[season]
@@ -52,16 +52,15 @@ export function Land({ night, season, still }: { night: boolean; season: Season;
       trees.push({ at: [x, 0.3 * s, z], size: [1.1 * s, 2 * s, 1.1 * s], color: look.trees[Math.floor(r() * 3)], turn })
       if (season === "winter") snow.push({ at: [x, 1.32 * s, z], size: [0.68 * s, 1.08 * s, 0.68 * s], color: "#ffffff", turn })
     }
-    // Dense, with a clearing where the brigade stands.
-    for (let i = 0; i < 260; i++) {
+    // Dense, around the dry field where the brigade works.
+    for (let i = 0; i < 300; i++) {
       const x = -31 + r() * 14.6
       const z = -20.5 + r() * 22
-      if (Math.hypot(x + 21, z + 8) < 3.6) continue
-      // Low growth between the fire and the camera, so the fire shows.
-      const by = Math.hypot(x + 26.4, z + 13.4)
-      const front = z > -14 && z < -4.5 && Math.abs(x + 26.4 - (z + 13.4) * 0.5) < 2.4
-      if (by < 2.6 || (front && r() > 0.3)) continue
-      jungle(x, z, front ? 0.15 : 0.5 + r() * 0.7)
+      if (((x + 23.6) / 7.4) ** 2 + ((z + 10.4) / 5.7) ** 2 < 1) continue
+      // Low growth between the field and the camera, so what happens there shows.
+      const front = z > -10 && z < -1.5
+      if (front && r() > 0.5) continue
+      jungle(x, z, front ? 0.1 : 0.5 + r() * 0.7)
     }
     for (let i = 0; i < 70; i++) {
       const x = -31 + r() * 13.5
@@ -99,7 +98,7 @@ export function Land({ night, season, still }: { night: boolean; season: Season;
         <meshStandardMaterial color={look.ground} side={THREE.DoubleSide} />
       </mesh>
       {season === "winter" && <Snow still={still} />}
-      <Part at={[0, -1.6, 0]} size={[64, 1.6, 43]} color="#8fd06f" castShadow={false} />
+      <Part onClick={(e) => { if (e.delta < 5) onLeave() }} at={[0, -1.6, 0]} size={[64, 1.6, 43]} color="#8fd06f" castShadow={false} />
       <Part at={[0, -3, 0]} size={[64, 1.4, 43]} color="#c89b6c" castShadow={false} />
       <Ribbon points={river} width={3} y={0.03} color="#56b7e8" />
       <Many items={roads} />

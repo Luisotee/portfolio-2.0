@@ -1,10 +1,10 @@
 "use client"
 
-import { FileText, Mic, Users } from "lucide-react"
+import { FileText, MapPin, Mic, Nut, SendHorizontal, Users } from "lucide-react"
 import { motion } from "motion/react"
-import { useState } from "react"
+import { Fragment, useEffect, useState } from "react"
 
-import { fire as copy } from "@/content/site"
+import { chatCopy, chats, type AgentChat } from "@/content/site"
 import { useWorld } from "@/components/world/store"
 import { cn } from "@/lib/utils"
 
@@ -34,48 +34,80 @@ function Voice({ text }: { text: string }) {
   )
 }
 
-/** The brigade's WhatsApp group, which is the agent's whole interface. What gets filed here happens in the world beside it. */
+/** A location sent in the chat: a scrap of map with a pin. */
+function Place({ text }: { text: string }) {
+  return (
+    <>
+      <span aria-hidden className="relative mb-1.5 block h-24 w-56 max-w-full overflow-clip rounded-md bg-[#e8d9a0]">
+        <svg viewBox="0 0 224 96" className="absolute inset-0 size-full fill-none"><path d="M0 0h70q-20 40 10 96H0z" className="fill-[#a9d6a0]" /><path d="M176 -6q-34 50 14 108" strokeWidth="18" className="stroke-[#8cc8ee]" /><path d="M0 78 224 40" strokeWidth="5" className="stroke-white" /></svg>
+        <MapPin className="absolute top-6 left-1/2 size-9 -translate-x-1/2 fill-[#e8332b] text-white" />
+      </span>
+      <span className="block">{text}</span>
+    </>
+  )
+}
+
+/** Terra Krya's two agents in WhatsApp, which is their whole interface. What gets registered here happens in the world beside it. */
 export function FireChat() {
   const fire = useWorld((s) => s.fire)
   const set = useWorld((s) => s.set)
-  const [asked, setAsked] = useState(false)
-  const next = fire === 0 ? { text: copy.report, go: () => set({ fire: 2 }) } : fire === 2 ? { text: copy.yes, go: () => set({ fire: 3 }) } : fire > 2 && !asked ? { text: copy.question, go: () => setAsked(true) } : undefined
+  const [id, setId] = useState<AgentChat["id"]>("curupira")
+  const [at, setAt] = useState({ curupira: 0, castanha: 0 })
+  useEffect(() => set({ fire: 0, nuts: false }), [set])
+  const chat = chats.find((c) => c.id === id)!
+  const step = at[id]
+  const next = chat.steps[step]
+  const go = (to: number) => {
+    setAt({ ...at, [id]: to })
+    if (id === "castanha") set({ nuts: to > 2 })
+    else if (to < 4) set({ fire: to as 0 | 1 | 2 | 3 })
+  }
+  const Icon = next?.kind === "voice" ? Mic : next?.kind === "place" ? MapPin : SendHorizontal
+  const agent = chat.group && <b className="block text-[#a8480a]">{chat.agent}</b>
   return (
     <figure>
-      <div className="flex h-[27rem] flex-col overflow-clip rounded-2xl bg-[#efeae2] text-[1.0625rem] leading-snug text-[#111b21]">
+      <div role="group" aria-label={chatCopy.choose} className="mb-3 flex gap-2">
+        {chats.map((c) => (
+          <button key={c.id} type="button" aria-pressed={c.id === id} onClick={() => setId(c.id)} className="h-11 rounded-xl px-4 text-lg font-bold inset-ring-2 inset-ring-ink aria-pressed:bg-ink aria-pressed:text-paper">
+            {c.tab}
+          </button>
+        ))}
+      </div>
+      <div className="flex h-[26rem] flex-col overflow-clip rounded-2xl bg-[#efeae2] text-[1.0625rem] leading-snug text-[#111b21]">
         <div className="flex items-center gap-3 bg-[#008069] px-4 py-3 text-white">
-          <span className="grid size-10 place-items-center rounded-full bg-white/25"><Users className="size-5" /></span>
-          <span className="leading-tight"><b className="block">{copy.group}</b>{copy.members}</span>
+          <span className="grid size-10 place-items-center rounded-full bg-white/25">{chat.group ? <Users className="size-5" /> : <Nut className="size-5" />}</span>
+          <span className="leading-tight"><b className="block">{chat.title}</b>{chat.members}</span>
         </div>
         <div aria-live="polite" className="flex min-h-0 flex-1 flex-col-reverse overflow-y-auto p-3">
-          <div className="flex flex-col gap-2">
-          <Bubble from={theirs}><b className="block text-[#06715d]">{copy.someone}</b>{copy.smoke}</Bubble>
-          {fire > 1 && <Bubble from={mine}><Voice text={copy.voice} /></Bubble>}
-          {fire > 1 && <Bubble from={theirs}><b className="block text-[#a8480a]">{copy.agent}</b>{copy.check}</Bubble>}
-          {fire > 2 && <Bubble from={mine}>{copy.yes}</Bubble>}
-          {fire > 2 && <Bubble from={theirs}><b className="block text-[#a8480a]">{copy.agent}</b>{copy.filed}</Bubble>}
-          {asked && <Bubble from={mine}>{copy.question}</Bubble>}
-          {asked && (
-            <Bubble from={theirs}>
-              <b className="block text-[#a8480a]">{copy.agent}</b>
-              {copy.answer}
-              <span className="mt-2 flex items-center gap-2 rounded-md bg-black/6 px-2.5 py-2 font-bold"><FileText className="size-5 shrink-0" />{copy.source}</span>
-            </Bubble>
-          )}
+          <div key={id} className="flex flex-col gap-2">
+            {chat.opening && <Bubble from={theirs}><b className="block text-[#06715d]">{chat.opening.from}</b>{chat.opening.text}</Bubble>}
+            {chat.steps.slice(0, step).map((s, i) => (
+              <Fragment key={s.say}>
+                <Bubble from={mine}>
+                  {s.kind === "voice" ? <Voice text={s.say} /> : s.kind === "place" ? <Place text={s.say} /> : s.say}
+                </Bubble>
+                <Bubble from={theirs}>
+                  {agent}
+                  <span className="whitespace-pre-line">{s.reply}</span>
+                  {s.source && <span className="mt-2 flex items-center gap-2 rounded-md bg-black/6 px-2.5 py-2 font-bold"><FileText className="size-5 shrink-0" />{s.source}</span>}
+                </Bubble>
+                {i === 2 && chat.after && fire === 4 && <Bubble from={theirs}><b className="block text-[#06715d]">{chat.after.from}</b>{chat.after.text}</Bubble>}
+              </Fragment>
+            ))}
           </div>
         </div>
         <div className="flex items-center gap-2 p-2.5 pt-0">
           {next ? (
-            <button type="button" onClick={next.go} className="group flex min-h-13 flex-1 items-center gap-3 text-left font-bold">
-              <span className="flex min-h-13 flex-1 items-center rounded-3xl bg-white px-5 py-2">{next.text}</span>
-              <span className="grid size-13 shrink-0 place-items-center rounded-full bg-[#00a884] text-white transition-transform group-active:scale-94 motion-safe:animate-nudge"><Mic className="size-6" /></span>
+            <button type="button" onClick={() => go(step + 1)} className="group flex min-h-13 flex-1 items-center gap-3 text-left font-bold">
+              <span className="flex min-h-13 flex-1 items-center rounded-3xl bg-white px-5 py-2">{next.press ?? next.say}</span>
+              <span className="grid size-13 shrink-0 place-items-center rounded-full bg-[#00a884] text-white transition-transform group-active:scale-94 motion-safe:animate-nudge"><Icon className="size-6" /></span>
             </button>
           ) : (
-            <button type="button" onClick={() => { set({ fire: 0 }); setAsked(false) }} className="min-h-13 flex-1 rounded-3xl bg-white font-bold">{copy.again}</button>
+            <button type="button" onClick={() => go(0)} className="min-h-13 flex-1 rounded-3xl bg-white font-bold">{chatCopy.again}</button>
           )}
         </div>
       </div>
-      <figcaption className="mt-3 text-lg leading-snug">{copy.note}</figcaption>
+      <figcaption className="mt-3 text-lg leading-snug">{chatCopy.note}</figcaption>
     </figure>
   )
 }

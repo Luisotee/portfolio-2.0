@@ -71,6 +71,14 @@ function Eye({ current, still }: { current?: string; still: boolean }) {
     first.current = false
     invalidate()
   }, [controls, get, current, size, still, invalidate])
+  // A pinch pulls the camera back before it lets go of the place.
+  useEffect(
+    () =>
+      useWorld.subscribe((s, was) => {
+        if (s.pull !== was.pull) void (get().controls as CameraControls | null)?.zoomTo(1 - s.pull * 0.25, !still)
+      }),
+    [get, still]
+  )
   return <CameraControls makeDefault mouseButtons={{ left: 1, middle: 0, right: 0, wheel: 0 }} touches={{ one: 0, two: 0, three: 0 }} />
 }
 
@@ -99,7 +107,8 @@ function Spot({ slug, still, onPick, children }: { slug: string; still: boolean;
     const g = ref.current
     if (!g) return
     const dt = Math.min(delta, 0.05)
-    born.current += dt
+    // In real time, so a slow computer does not wait for its buildings.
+    born.current += Math.min(delta, 0.4)
     const u = still ? 1 : THREE.MathUtils.clamp((born.current - 0.15 - order * 0.07) / 0.6, 0, 1)
     // Rises, goes a little past, settles.
     const rise = u === 0 ? 0.001 : 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2
@@ -139,16 +148,16 @@ function Lights({ sky, shadows }: { sky: Sky; shadows: boolean }) {
   )
 }
 
-export default function World({ current, still, sky, season, find, onPick, onReady }: { current?: string; still: boolean; sky: Sky; season: Season; find: (slug: string) => HTMLElement | null; onPick: (slug: string) => void; onReady: () => void }) {
+export default function World({ current, still, sky, season, find, onPick, onLeave, onReady }: { current?: string; still: boolean; sky: Sky; season: Season; find: (slug: string) => HTMLElement | null; onPick: (slug: string) => void; onLeave: () => void; onReady: () => void }) {
   // Computers without a graphics chip get fewer pixels and no shadows.
   const [slow, setSlow] = useState(false)
   return (
-    <Canvas shadows="percentage" dpr={slow ? 0.75 : [1, 1.75]} frameloop={still ? "demand" : "always"} gl={{ antialias: true, alpha: true }} flat onCreated={onReady}>
+    <Canvas shadows="percentage" dpr={slow ? 0.75 : [1, 1.75]} frameloop={still ? "demand" : "always"} gl={{ antialias: true, alpha: true }} flat onCreated={onReady} onPointerMissed={onLeave}>
       <PerspectiveCamera makeDefault fov={28} near={2} far={400} position={[40, 70, 90]} />
       <Eye current={current} still={still} />
       {!still && !slow && <PerformanceMonitor bounds={() => [30, 60]} onDecline={() => setSlow(true)} />}
       <Lights sky={sky} shadows={!slow} />
-      <Land night={sky === "night"} season={season} still={still} />
+      <Land night={sky === "night"} season={season} still={still} onLeave={onLeave} />
       {Object.entries(scenes).map(([slug, Place]) => (
         <Spot key={slug} slug={slug} still={still} onPick={onPick}>
           <Place />
