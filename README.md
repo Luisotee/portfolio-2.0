@@ -1,24 +1,22 @@
 # Portfolio
 
-Next.js (App Router) · Tailwind CSS v4 · shadcn/ui (Base UI) · Motion.
+Next.js (App Router), Tailwind CSS v4, shadcn/ui (Base UI), Motion and react-three-fiber.
 
 ```bash
 pnpm install
 pnpm dev      # http://localhost:3000
 pnpm build && pnpm start
-pnpm lint
+pnpm lint && pnpm test
 ```
 
 ## Editing content
 
 All copy lives in typed files in `content/`. Components only render it.
 
-- `content/projects.ts`: `priority: 1` is a feature card, `2` a compact card, `3` an archive row. Archive filters come from the tags of priority 3 entries.
-- `content/experience.ts`: roles past `visibleRoles` sit behind the "Show earlier roles" toggle. Education is here too.
-- `content/stack.ts`: stack groups, the big marquee words and the hero ticker.
-- `content/github.ts`: stats, pinned languages, pinned repos.
-- `content/site.ts`: name, email, hero, nav, section headings, socials and interface labels.
+- `content/works.ts`: every piece of work. An entry gets a page at `/work/<slug>`, a row in the list and a link preview. Its place in the 3D world is in `components/world/`.
+- `content/demos.ts`: the steps, captions and timing of each demo. The drawings are in `components/demos/`.
+- `content/site.ts`: name, intro, contact links, the wording around the apps and interface labels.
 
 ## Theme
 
-Colors, fonts, display sizes and keyframes are shadcn/Tailwind theme tokens in `app/globals.css`. It is the only stylesheet.
+Colors, fonts and display sizes are shadcn/Tailwind theme tokens in `app/globals.css`. It is the only stylesheet.

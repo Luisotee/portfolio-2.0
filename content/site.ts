@@ -1,9 +1,7 @@
 // next.config.ts loads this file: keep its imports relative and dependency-free (no `@/` aliases,
 // React or packages), or the config fails to load.
-import type { GraphNode, SectionHeading, Social, SpokenLanguage, Stat } from "./types"
-
 const name = "Luis Otavio"
-const jobTitle = "Full-stack & AI Engineer"
+const jobTitle = "Full-stack and AI engineer"
 /** The one canonical origin. Metadata, the sitemap and the domain redirect derive from it. */
 const url = "https://www.luisotee.com"
 
@@ -11,7 +9,6 @@ export const site = {
   name,
   firstName: "Luis",
   lastName: "Otavio",
-  initials: "LO",
   handle: "luisotee",
   email: "luisotaviomgrcont@gmail.com",
   url,
@@ -19,8 +16,7 @@ export const site = {
   domain: new URL(url).hostname.replace(/^www\./, ""),
   jobTitle,
   title: `${name}, ${jobTitle}`,
-  description:
-    "I build whole products end to end: React and React Native apps, Node and Python APIs, and the LLM agents behind them.",
+  description: "I build AI agents and the web and mobile apps around them, mostly in TypeScript and Python.",
   copyright: "© 2026 Luis Otavio",
 }
 
@@ -37,129 +33,127 @@ export const resume = {
 export const seo = {
   locale: "en_US",
   location: { locality: "Essen", countryCode: "DE" },
-  ogImageAlt: `${name}, ${jobTitle}, on a dark card with a lime accent`,
 }
 
-export const nav = [
-  { href: "#experience", label: "Experience" },
-  { href: "#work", label: "Work" },
-  { href: "#github", label: "GitHub" },
+export const intro = {
+  title: "I build AI agents, and the apps around them.",
+  text: "Full-stack and AI engineer in Essen, Germany. EU citizen, happy to relocate.",
+  hint: "Every place here is something I built. Pick one.",
+}
+
+export const world = {
+  clock: (time: string) => `${time} in Essen`,
+  sky: { day: "Make it day", dusk: "Make it sunset", night: "Make it night" },
+  season: { winter: "Make it winter", spring: "Make it spring", summer: "Make it summer", autumn: "Make it autumn" },
+}
+
+/** The apps that run inside the project pages. */
+export const apps = {
+  mesh: {
+    title: "The agent-mesh app, with a lead and its agents at work",
+    note: "This is the real app, on a saved example. Open any agent to read what it is doing.",
+    larger: "Full screen",
+  },
+  tour: { title: "The TourLore app, planning a walk in Seville" },
+}
+
+export type ChatStep = {
+  /** What the visitor presses, when it isn't the message itself. */
+  press?: string
+  kind?: "voice" | "place"
+  say: string
+  reply: string
+  /** The document and page the answer comes from. */
+  source?: string
+}
+export type AgentChat = {
+  id: "curupira" | "castanha"
+  agent: string
+  /** Who it is for: the name of its tab. */
+  tab: string
+  title: string
+  members: string
+  group: boolean
+  opening?: { from: string; text: string }
+  steps: ChatStep[]
+  /** Said by a person in the group once the fire is out. */
+  after?: { from: string; text: string }
+}
+/** Terra Krya's two agents, with the steps they really follow and made-up content. The third step registers it. */
+export const chats: AgentChat[] = [
+  {
+    id: "curupira",
+    agent: "Curupira",
+    tab: "Fire brigades",
+    title: "Fire brigade",
+    members: "Curupira and 14 others",
+    group: true,
+    opening: { from: "Ana", text: "I smell smoke near the river. Can anyone see it?" },
+    steps: [
+      { press: "Report it by voice", kind: "voice", say: "“@Curupira, there’s fire in the dry grass by the river.”", reply: "Where is it? Send me the location here in the chat." },
+      { press: "Send the location", kind: "place", say: "Dry field by the river", reply: "Nothing is registered yet.\nType: alert\nPlace: the point you sent\nDescription: fire in dry grass by the river\nShall I register it?" },
+      { say: "Yes", reply: "Alert registered on the fire map. The area’s brigade has been told." },
+      { say: "@Curupira how wide should a firebreak be?", reply: "At least 3 metres, and wider where the grass is tall.", source: "Brigade manual, page 23" },
+    ],
+    after: { from: "Ana", text: "It’s out. Everyone is fine, we’re walking back." },
+  },
+  {
+    id: "castanha",
+    agent: "Castanha",
+    tab: "Nut producers",
+    title: "Castanha",
+    members: "Prices for Brazil nuts",
+    group: false,
+    steps: [
+      { say: "I sold 50 kg at R$ 12", reply: "Is R$ 12 the price of each kilo, or of the whole sale?" },
+      { say: "Each kilo", reply: "Nothing is registered yet.\nSale: 50 kg of Brazil nuts\nPrice: R$ 12 a kilo\nShall I register it?" },
+      { say: "Yes", reply: "Registered. It now counts in your region’s price." },
+      { say: "Which region pays better?", reply: "This week the region downriver pays R$ 13 a kilo, and yours pays R$ 12." },
+    ],
+  },
+]
+export const chatCopy = {
+  choose: "Which agent",
+  again: "Start again",
+  note: "There is no app to install: people talk to the agents on WhatsApp. This is a replay in English with made-up content.",
+}
+
+export type ContactKind = "email" | "cv" | "github" | "linkedin"
+/** The first one is the main button. */
+export const contacts: { kind: ContactKind; label: string; href: string }[] = [
+  { kind: "email", label: "Email", href: `mailto:${site.email}` },
+  { kind: "cv", label: "CV", href: resume.path },
+  { kind: "github", label: "GitHub", href: "https://github.com/Luisotee" },
+  { kind: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/luisotee" },
 ]
 
-export const hero = {
-  eyebrow: "Full-stack & AI engineer · Web, mobile and LLM agents",
-  /** Availability and location, one line each under the eyebrow. */
-  status: [
-    "Open to full-time, contract and B2B work · Remote, hybrid or on-site",
-    "Essen, Germany (CET) · EU citizen, open to relocation",
+/** The end of the home page. */
+export const contact = {
+  title: "Have something to build?",
+  facts: [
+    { name: "Work", text: "Full-time or contract. Remote, hybrid or on-site." },
+    { name: "Languages", text: "Portuguese (native), English (C2), Spanish (A2), German (A1)." },
   ],
-  intro: {
-    before: "I build whole products end to end: ",
-    emphasis: "the app, the API and the LLM agent behind them",
-    after: ", from training software used by Siemens Energy to WhatsApp bots for fire brigades.",
-  },
-  primaryCta: { label: "Start a conversation", href: `mailto:${site.email}` },
-  resumeCta: { label: "Résumé", href: resume.path },
-  secondaryCta: { label: "github.com/Luisotee", href: "https://github.com/Luisotee" },
-  /** Curupira's shape at a high level, from the "Curupira & OCA IÊ" card in projects.ts. Six nodes, clockwise from the top. */
-  graph: {
-    core: "agent",
-    nodes: [
-      { label: "whatsapp", flow: "in" },
-      { label: "platform", flow: "out" },
-      { label: "fire risk", flow: "in" },
-      { label: "voice", flow: "out" },
-      { label: "telegram", flow: "in" },
-      { label: "docs · rag", flow: "in" },
-    ] satisfies GraphNode[],
-    caption: {
-      title: "Curupira",
-      text: "one agent on WhatsApp and Telegram that files fire reports, reads the fire-risk forecast and answers from brigade documents.",
-    },
-  },
 }
-
-export const proof: Stat[] = [
-  { value: "10,000+", label: "users on Tapnote's web app, which I built as sole developer" },
-  { value: "3rd place", label: "in Meta's WhatsApp challenge for the Amazon, leading a team of 7" },
-  { value: "3+ years", label: "shipping production software, since Jan 2023" },
-  { value: "8,900+", label: "messages handled by the 2 production AI agents I build and run, for 118 people" },
-]
-
-export const sections = {
-  work: {
-    id: "work",
-    number: "02",
-    eyebrow: "Selected work",
-    titleLines: ["Things I have", "shipped."],
-    intro:
-      "Featured work first, each broken down into the problem, what I built, the stack and the outcome. Everything else lives in the archive below.",
-  },
-  experience: {
-    id: "experience",
-    number: "01",
-    eyebrow: "Experience",
-    titleLines: ["Where I have", "worked."],
-    intro: "Remote with teams in Germany, Poland, Italy, the US and Brazil, after starting on-site at Huawei.",
-  },
-  github: {
-    id: "github",
-    number: "03",
-    eyebrow: "GitHub",
-    titleLines: ["In the open."],
-  },
-  contact: {
-    id: "contact",
-    number: "04",
-    eyebrow: "Contact",
-    titleLines: ["Have something", "to build?"],
-  },
-} satisfies Record<string, SectionHeading>
-
-export const archiveCopy = {
-  eyebrow: "Archive",
-  title: "All projects",
-  filterLabel: "Filter projects",
-  allLabel: "All",
-  empty: "Nothing in this category yet.",
-}
-
-export const socials: Social[] = [
-  { label: "GitHub", handle: "Luisotee", href: "https://github.com/Luisotee" },
-  { label: "LinkedIn", handle: "in/luisotee", href: "https://www.linkedin.com/in/luisotee" },
-  { label: "Résumé", handle: "PDF", href: resume.path },
-]
-
-/** Spoken languages and levels, as on the résumé. */
-export const spokenLanguages: SpokenLanguage[] = [
-  { name: "Portuguese", level: "native" },
-  { name: "English", level: "C2" },
-  { name: "Spanish", level: "A2" },
-  { name: "German", level: "A1" },
-]
 
 /** Interface copy that isn't tied to a single entry. */
 export const labels = {
   skipToContent: "Skip to content",
-  backToTop: "Back to top",
-  openMenu: "Open menu",
-  menu: "Menu",
   contact: "Contact",
+  own: "My own products",
+  company: "Built for companies",
+  allWork: "Back to the world",
+  workList: "Work",
+  did: "What I did",
+  builtWith: "Built with",
+  next: "Next",
+  onGithub: "on GitHub",
+  play: "Play",
+  pause: "Pause",
+  replay: "Play again",
+  demoStep: (n: number, caption: string) => `Step ${n}: ${caption}`,
   privacy: "Privacy",
   effective: "Effective",
-  languages: "Languages",
-  languageList: (languages: SpokenLanguage[]) =>
-    languages.map((l) => `${l.name} (${l.level})`).join(" · "),
-  problem: "Problem",
-  built: "What I built",
-  impact: "Impact",
-  pinnedLanguages: "Pinned languages",
-  stars: "stars",
-  forks: "forks",
-  copyEmail: "Copy email",
+  copyEmail: "Copy address",
   copied: "Copied",
-  showFewerRoles: "Show fewer roles",
-  showEarlierRoles: (count: number) => `Show ${count} earlier role${count === 1 ? "" : "s"}`,
-  showFewerProjects: "Show fewer projects",
-  showAllProjects: (count: number) => `Show ${count} more project${count === 1 ? "" : "s"}`,
 }

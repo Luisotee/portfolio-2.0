@@ -1,7 +1,9 @@
 import type { Graph, Person, ProfilePage, Thing, WebPage, WebSite } from "schema-dts"
 
 import { privacy } from "@/content/privacy"
-import { seo, site, socials } from "@/content/site"
+import { contacts, seo, site } from "@/content/site"
+import type { Work } from "@/content/types"
+import { workPath } from "@/lib/works"
 
 // Stable node ids, so pages reference the Person and WebSite instead of repeating them.
 const personId = `${site.url}/#person`
@@ -31,7 +33,7 @@ function personNode() {
       addressLocality: seo.location.locality,
       addressCountry: seo.location.countryCode,
     },
-    sameAs: socials.map((social) => social.href).filter(isOffSite),
+    sameAs: contacts.map((c) => c.href).filter(isOffSite),
   } satisfies Person
 }
 
@@ -60,6 +62,20 @@ export function profilePageNode() {
     isPartOf: { "@id": websiteId },
     mainEntity: { "@id": personId },
   } satisfies ProfilePage
+}
+
+export function workPageNode(work: Work) {
+  const url = `${site.url}${workPath(work.slug)}`
+  return {
+    "@type": "WebPage",
+    "@id": url,
+    url,
+    name: `${work.name}: ${work.head}`,
+    description: work.what,
+    inLanguage: "en",
+    isPartOf: { "@id": websiteId },
+    author: { "@id": personId },
+  } satisfies WebPage
 }
 
 export function privacyPageNode() {

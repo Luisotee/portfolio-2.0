@@ -12,6 +12,9 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The agent-mesh app: a build, and the sources for one inside its own repo.
+    "public/apps/**",
+    "scripts/agent-mesh-demo/**",
   ]),
 ]);
 
