@@ -62,7 +62,7 @@ export default function Home() {
         <div>
           <h2 className="max-w-[12ch] text-name">{contact.title}</h2>
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
-            <a href={`mailto:${site.email}`} className="text-2xl font-bold wrap-anywhere underline decoration-3 underline-offset-8 lg:text-4xl">
+            <a href={`mailto:${site.email}`} className="text-[min(1.5rem,6.2vw)] font-bold wrap-anywhere underline decoration-3 underline-offset-8 lg:text-4xl">
               {site.email}
             </a>
             <CopyEmailButton email={site.email} />

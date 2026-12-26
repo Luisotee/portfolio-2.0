@@ -43,6 +43,8 @@ export const intro = {
 
 export const world = {
   clock: (time: string) => `${time} in Essen`,
+  pause: "Stop the movement",
+  play: "Start the movement",
   sky: { day: "Make it day", dusk: "Make it sunset", night: "Make it night" },
   season: { winter: "Make it winter", spring: "Make it spring", summer: "Make it summer", autumn: "Make it autumn" },
 }
@@ -119,6 +121,7 @@ export const chats: AgentChat[] = [
 ]
 export const chatCopy = {
   choose: "Which agent",
+  today: "Today",
   again: "Start again",
   note: "There is no app to install: people talk to the agents on WhatsApp. This is a replay in English with made-up content.",
 }

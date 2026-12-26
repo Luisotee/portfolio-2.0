@@ -49,7 +49,7 @@ function Eye({ current, still }: { current?: string; still: boolean }) {
     const place = current ? places[current] : undefined
     const view = 2 * Math.tan((28 / 2) * (Math.PI / 180))
     // How many world units must fit across the free part of the screen.
-    const across = place ? place.near : 68
+    const across = place ? place.near : size.width < 360 ? 76 : 68
     const free = wide ? (place ? 0.56 : short ? 0.61 : 0.7) : 1
     const tall = wide ? 0.86 : place ? 0.4 : 0.5
     const distance = Math.max(across / free / (view * aspect), (across * 0.62) / tall / view)
@@ -62,7 +62,7 @@ function Eye({ current, still }: { current?: string; still: boolean }) {
     void c.setLookAt(from.x, from.y, from.z, target.x, target.y, target.z, move)
     const w = distance * view * aspect
     const h = distance * view
-    void c.setFocalOffset(wide ? -w * (place ? 0.2 : short ? 0.19 : 0.14) : 0, wide ? 0 : place ? h * 0.25 : -h * 0.15, 0, move)
+    void c.setFocalOffset(wide ? -w * (place ? 0.2 : short ? 0.19 : 0.14) : 0, wide ? 0 : place ? h * 0.25 : -h * (size.height < 700 ? 0.2 : 0.15), 0, move)
     c.minAzimuthAngle = turn - 0.7
     c.maxAzimuthAngle = turn + 0.7
     c.minPolarAngle = 0.5
